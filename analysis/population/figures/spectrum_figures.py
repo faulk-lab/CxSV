@@ -396,11 +396,12 @@ def contig_event(blocks: pd.DataFrame, call: pd.Series, pad: int = 20000, merge_
     return {"id": "", "name": "", "segments": segs, "paths": {"contig": path}}
 
 
-def drawable(ev, max_segments: int = 6) -> bool:
+def drawable(ev, max_segments: int = 6, max_path: int = 10) -> bool:
     """Gallery filter: the contig runs flank to flank (p ... q in either
-    orientation), shows at least one novel adjacency, and has few segments."""
+    orientation), shows at least one novel adjacency, and has few segments
+    and a short path (excludes tandem-repeat-like ladders)."""
     path = ev["paths"]["contig"]
-    if len(ev["segments"]) - 2 > max_segments or len(path) < 3:
+    if len(ev["segments"]) - 2 > max_segments or len(path) < 3 or len(path) > max_path:
         return False
     spans = (path[0] == "p+" and path[-1] == "q+") or (path[0] == "q-" and path[-1] == "p-")
     names = list(ev["segments"])
