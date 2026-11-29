@@ -183,7 +183,7 @@ flexible model captures it directly).
 After adjustment the platform medians align (all HC 155.5–157.2; headline
 11.1–11.3; `adjusted_burden.tsv`). AFR genomes carry the most CxSVs on every
 platform, raw and adjusted. Within-platform AFR vs EUR IRRs, all HC: ONT
-1kGP-1019 1.30 (1.26–1.34), LRSC R10 1.18 (1.15–1.22), LRSC R9 1.24
+1kGP-1019 1.30 (1.26–1.33), LRSC R10 1.18 (1.15–1.22), LRSC R9 1.24
 (1.19–1.29), PacBio HiFi 1.21 (1.17–1.26); headline: 1.18 (1.12–1.26), 1.11
 (1.01–1.23), 1.21 (1.06–1.38), 1.19 (1.07–1.32). AMR, EAS and SAS are
 within 10% of EUR (IRRs 0.90–1.07). This matches the higher genetic diversity of African
@@ -207,7 +207,7 @@ not seen in the other platforms (CIs include 1).
 | ONT LRSC R10 | 229 | 17.5% (13.1–22.9) | 0.44% (0.08–2.43) | 0.44% (0.08–2.43) |
 | ONT LRSC R9 | 211 | 26.5% (21.0–32.9) | 0.47% (0.08–2.64) | 0.47% (0.08–2.64) |
 | PacBio HiFi | 133 | 21.1% (15.0–28.7) | 0% (0–2.81) | 0% (0–2.81) |
-| all | 1,560 | 15.8% (14.1–17.7) | 0.64% (0.35–1.18) | 0.51% (0.26–1.01) |
+| all | 1,560 | 15.8% (14.0–17.7) | 0.64% (0.35–1.18) | 0.51% (0.26–1.01) |
 
 Unrelated individuals only (n = 1,498): 15.6%, 0.67%, 0.53%. Any HC class
 (not only headline): 51–66% of genomes carry ≥ 1 rare exonic call, 0.96%
