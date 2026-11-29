@@ -1,0 +1,34 @@
+# analysis/population configuration (Part A: long-read CxSV landscape).
+# Paths are lab-fleet paths (freya). Nothing here is fingerprinted.
+
+release:
+  # The panel release this analysis is pinned to. popcfg.check_release_pin()
+  # refuses to run if release.json or release_manifest.tsv differ from this.
+  release_id: cxsv-panel-20261111-aa64baf08272
+  git_tag: panel-v1.3
+  calling_fingerprint: aa64baf08272fc45a730a54ac19e706cf804abbe8d884199e5d97dc0dac60533
+  release_manifest_sha256: 6ae39d767bc28fcf11d54e5286a55bb89fccedc6ac8b5deb75676fcab6cc13a4   # finalised panel-v1.3 manifest
+
+paths:
+  release_dir: /mnt/sargasso1/CxSV/build/panel-v1.3/results/panel/release
+  samples_dir: /mnt/sargasso1/CxSV/build/panel-v1.3/results/panel/samples
+  registry_dir: /mnt/sargasso1/CxSV/datasets/registry
+  external_catalogues: /mnt/sargasso1/CxSV/datasets/external_catalogues
+  resources_dir: /mnt/sargasso1/CxSV/resources
+  library_qc_flags: calibration/library_qc/flagged_v1.1.tsv      # relative to repo root
+  out_dir: /mnt/sargasso1/CxSV/population/part_a
+
+comparators:
+  hgsvc3_vcf: HGSVC3/HGSVC2024v1.0/variants_T2T-CHM13_sv_insdel_sym_HGSVC2024v1.0.vcf.gz
+  hgsvc3_complex_bed: HGSVC3/HGSVC2024v1.0/complex_variants_T2T-CHM13_HGSVC2024v1.0.bed.gz
+  hprc_vcf: HPRC/release2-mc-v2.1/hprc-v2.1-mc-chm13.wave.vcf.gz
+
+individuals:
+  # One library per individual for population statistics (PI decision, Phase 0).
+  # max_coverage: the library with the highest registry coverage_x; ties broken
+  # by platform_priority (first wins).
+  library_rule: max_coverage
+  platform_priority: [PacBio_HiFi, ONT_LRSC_R10, ONT_LRSC_R9, ONT_1kGP_1019]
+  # Unrelated set for frequency estimates: drop children whose parent is in
+  # the panel, then keep one of each remaining full-sibling group.
+  pedigree: sources/igsr_3202_samples_ped_population.txt        # relative to registry_dir

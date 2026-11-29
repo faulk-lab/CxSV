@@ -1,0 +1,26 @@
+# analysis/population — Part A: long-read CxSV population landscape.
+# Analysis-only (not fingerprinted). Stages are added phase by phase;
+# see docs/POPULATION_LANDSCAPE.md.
+
+configfile: "config/population.yaml"
+
+OUT = config["paths"]["out_dir"]
+CONFIG = workflow.configfiles[0]
+
+
+rule all:
+    input:
+        f"{OUT}/inventory/summary.tsv",
+
+
+rule inventory:
+    """Phase 0: release pin, library/individual tables, comparator overlap, catalog profile."""
+    output:
+        summary=f"{OUT}/inventory/summary.tsv",
+        libraries=f"{OUT}/inventory/libraries.tsv",
+        individuals=f"{OUT}/inventory/individuals.tsv",
+        classes=f"{OUT}/inventory/class_counts.tsv",
+    log:
+        f"{OUT}/logs/inventory.log",
+    shell:
+        "python scripts/inventory_inputs.py --config {CONFIG} > {log} 2>&1"

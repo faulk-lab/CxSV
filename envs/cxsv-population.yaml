@@ -1,0 +1,19 @@
+# Analysis environment for analysis/population (not the pipeline env, which is
+# frozen). Exact build: envs/cxsv-population.explicit.txt (conda list --explicit --md5).
+name: cxsv-population
+channels: [conda-forge, bioconda]
+dependencies:
+  - python=3.11
+  - pandas=2.2
+  - numpy=1.26
+  - scipy
+  - statsmodels
+  - matplotlib
+  - seaborn
+  - pyarrow
+  - pyyaml
+  - pytest
+  - pysam
+  - bedtools
+  - htslib
+  - snakemake-minimal=8
