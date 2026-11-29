@@ -1,0 +1,57 @@
+# analysis/population spectrum track (Part A): class/size/structure spectrum,
+# genomic distribution + hotspots, and the PI-approved headline adjudication
+# against haplotype-resolved assemblies. Read together with population.yaml.
+
+spectrum:
+  seed: 20261129
+  size_bins_bp: [1000, 10000, 100000, 1000000, 10000000]
+
+distribution:
+  bin_bp: 1000000
+  # Callable mask: bp callable in >= this fraction of the SELECTED libraries
+  # (one per individual), from release callability/<cohort>__<sample>.callable.bed.gz.
+  callable_min_fraction: 0.9
+  n_permutations: 1000
+  # chromosomes whose mask covers less than this fraction are left out of the
+  # null (chrY: haploid, ampliconic/satellite; almost nothing passes 90%)
+  min_chrom_callable_fraction: 0.05
+  # Hotspot = 1 Mb bin whose distinct-site count exceeds the genome-wide
+  # permutation maximum-bin quantile below (family-wise control over bins).
+  hotspot_fwer: 0.01
+  # Hotspot context (first rule that fires): "subtelomeric" when >= 50% of its
+  # sites have a breakend within context.subtelomere_bp of a chromosome end;
+  # "SD/NAHR substrate" when >= this fraction of sites have a breakend in an
+  # SD; "TR-driven" likewise for TR; else "other".
+  hotspot_context_fraction: 0.5
+  top_hotspots: 25
+
+adjudication:
+  per_class: 30
+  # INV-bearing classes draw from HGSVC3 individuals first (HPRC MC VCF
+  # under-represents inversions; assemblies are Verkko T2T-grade).
+  prefer_hgsvc3: [DEL+INV, DUP+INV, DEL+DUP+INV, Complex_inversion, DUP-TRP_INV-DUP,
+                  CN_plus_orientation_change, Chromothripsis_like, BND_cluster]
+  window_bp: 50000          # fetch contig alignments within core breakends +/- window
+  tol_bp: 1000              # junction = alignment breakpoint within tol at both ends
+  support_fraction: 0.5     # >= this fraction of core junctions matched -> SUPPORTED
+  min_indel_bp: 50          # CIGAR D/I at least this long split an alignment block
+  span_flank_bp: 2000       # collinear span: one block covers breakend +/- flank
+  ins_len_ratio: 0.5        # DUP/INS junction matched by a contig insertion of similar length
+  null_shift_bp: 20000      # shifted-junction null (stays inside the fetched window)
+  assemblies_dir: /mnt/sargasso1/CxSV/datasets/assemblies
+  max_total_gb: 1000
+  sources:
+    hgsvc3_ftp: https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/HGSVC3/working
+    hgsvc3_manifests: [20230818_verkko_batch1/20230818_verkko_batch1.MANIFEST.txt,
+                       20230927_verkko_batch2/20230927_verkko_batch2.MANIFEST.tsv,
+                       20240201_verkko_batch3/20240201_verkko_batch3.manifest.tsv]
+    hprc_tables: https://raw.githubusercontent.com/human-pangenomics/hprc_intermediate_assembly/main/data_tables
+    hprc_assembly_index: assemblies_release2_v1.0.index.csv
+    hprc_bam_index: annotation/alignments_to_ref/alignments_to_ref_chm13_winnowmap_hprc_r2_v1.1.index.csv
+    hprc_bai_index: annotation/alignments_to_ref/alignments_to_ref_chm13_winnowmap_bai_hprc_r2_v1.1.index.csv
+    s3_https: https://s3-us-west-2.amazonaws.com
+
+mechanism:
+  # rare vs common split on carrier frequency among unrelated individuals
+  # with a QC-pass selected library
+  rare_max_freq: 0.01

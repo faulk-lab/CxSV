@@ -1,0 +1,53 @@
+# analysis/population frequency track parameters (Part A).
+# Read together with config/population.yaml (paths, release pin, classes).
+
+sites:
+  # PI site rule: two calls are one CxSV site when >= min_fraction of the
+  # linked-core junctions match within tol_bp (type-aware, symmetric on the
+  # leader's and the member's junction sets).
+  tol_bp: 500
+  min_fraction: 0.75
+  ins_len_ratio: 0.5
+  # CN-supported classes with no core junctions: reciprocal span overlap + same class
+  span_overlap: 0.5
+  sensitivity_tol_bp: [250, 500, 1000]
+  sensitivity_fraction: [0.5, 0.75]
+
+spectrum:
+  rare_max: 0.01          # rare: 2 carriers .. < 1 %
+  low_max: 0.05           # low: 1 % .. < 5 %; common >= 5 %
+  projection_n: 80        # per-platform SFS projected to this many individuals (PacBio unrelated n = 85)
+  single_platform_min_carriers: 3
+  platform_flag_p: 0.001  # flag a single-platform site when P(all carriers on that platform) < this
+
+differentiation:
+  superpops: [AFR, AMR, EAS, EUR, SAS]
+  downsample_reps: 50     # equal-n downsampling replicates for private/shared/cosmopolitan
+  min_freq_test: 0.01     # sites tested for superpopulation / platform effects
+  fdr: 0.05
+  top_n: 25
+  pca_min_freq: 0.01
+  seed: 20261129
+
+novelty:
+  tol_bp: 500
+  ins_len_ratio: 0.5
+  known_fraction: 0.75    # site 'known' in a catalogue when >= 75 % of its core junctions match
+  catalogues:
+    HGSVC3: HGSVC3/HGSVC2024v1.0/HGSVC3.HGSVC2024v1.0.junction_sites.tsv.gz
+    HPRC_r2: HPRC/release2-mc-v2.1/HPRC.release2-mc-v2.1.junction_sites.tsv.gz
+    CoLoRSdb: CoLoRSdb/v1.2.0/CoLoRSdb.v1.2.0.junction_sites.tsv.gz
+    gnomAD_SV: gnomAD-SV/v4.1/gnomAD-SV.v4.1.junction_sites.tsv.gz
+
+constraint:
+  # Callable mask: bases callable in >= min_callable_fraction of the selected,
+  # QC-pass libraries (release callability BEDs), minus RepeatMasker satellites
+  # (HC excludes satellite-anchored calls, so the null does too).
+  min_callable_fraction: 0.5
+  n_permutations: 1000
+  max_tries: 50
+  loeuf_decile: 1
+  clingen_scores: [3]
+  seed: 20261129
+  bootstrap_reps: 2000
+  assembly_tol_bp: 500    # call_support tolerance for the assembly-supported sensitivity subset
