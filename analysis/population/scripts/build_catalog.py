@@ -95,11 +95,16 @@ def assign_tiers(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
     hc_struct = ((df["core_size"] >= t["min_core_junctions"]) & (df["core_large"] >= t["min_core_large"])
                  & (mc >= t["min_core_multicaller_fraction"]))
     qc = ~df["library_qc_flag"].astype(bool)
-    df["tier"] = np.where(qc & (hc_struct | cn), "hc", np.where(qc, "qc_pass", "raw"))
     df["headline_class"] = df["Cmplx_Class"].isin(cfg["classes"]["headline"])
     df["stratum_sd"] = df["core_be_sd"].fillna(0) > 0
     df["stratum_satellite"] = df["core_be_satellite"].fillna(0) > 0
     df["stratum_tr"] = df["core_be_tr"].fillna(0) >= 0.5
+    hc = qc & (hc_struct | cn)
+    tier = np.where(hc, "hc", np.where(qc, "qc_pass", "raw")).astype(object)
+    if t.get("exclude_satellite_anchored", False):
+        # HC v1.1 (PI 2026-11-29): satellite-anchored calls fail both truths
+        tier = np.where(hc & df["stratum_satellite"], "hc_satellite_lowconf", tier)
+    df["tier"] = tier
     return df
 
 

@@ -52,6 +52,11 @@ tiers:
   min_core_junctions: 2
   min_core_large: 1
   min_core_multicaller_fraction: 0.5
+  # HC v1.1 (PI 2026-11-29): satellite-anchored calls (any core breakend in a
+  # satellite) fail assembly (24%) and replicate (60%) checks -> tier
+  # hc_satellite_lowconf, reported in the supplement only. SD stays a stratum.
+  version: hc-v1.1
+  exclude_satellite_anchored: true
   cn_supported_classes: [CN_linked_gain, CN_linked_loss, CN_linked_gain_loss, CN_nested_gain, DUP-TRP_INV-DUP]
 
 classes:
