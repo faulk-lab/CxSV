@@ -7,7 +7,7 @@ release:
   release_id: cxsv-panel-20261111-aa64baf08272
   git_tag: panel-v1.3
   calling_fingerprint: aa64baf08272fc45a730a54ac19e706cf804abbe8d884199e5d97dc0dac60533
-  release_manifest_sha256: 6ae39d767bc28fcf11d54e5286a55bb89fccedc6ac8b5deb75676fcab6cc13a4   # finalised panel-v1.3 manifest
+  release_manifest_sha256: null   # filled by the first inventory run, then frozen
 
 paths:
   release_dir: /mnt/sargasso1/CxSV/build/panel-v1.3/results/panel/release
@@ -16,6 +16,7 @@ paths:
   external_catalogues: /mnt/sargasso1/CxSV/datasets/external_catalogues
   resources_dir: /mnt/sargasso1/CxSV/resources
   library_qc_flags: calibration/library_qc/flagged_v1.1.tsv      # relative to repo root
+  reference_fai: /mnt/sargasso1/CxSV/refs/hs1.fa.fai
   out_dir: /mnt/sargasso1/CxSV/population/part_a
 
 comparators:
@@ -32,3 +33,39 @@ individuals:
   # Unrelated set for frequency estimates: drop children whose parent is in
   # the panel, then keep one of each remaining full-sibling group.
   pedigree: sources/igsr_3202_samples_ped_population.txt        # relative to registry_dir
+
+structure:
+  # Linked core (lib/structure.py): junctions are linked when breakends lie
+  # within link_bp or reference spans overlap; "large" = >= large_bp or INV/BND.
+  link_bp: 1000
+  large_bp: 1000
+
+context:
+  breakend_flank_bp: 100
+  subtelomere_bp: 500000
+
+tiers:
+  # PI decision 2026-11-28: HC = library-QC pass + linked core >= 2 junctions
+  # + >= 1 large/orientation core junction + >= 50% multi-caller core
+  # junctions. SD / satellite / TR overlap are strata, not exclusions.
+  # CN-supported classes (read-depth evidence) bypass the junction criteria.
+  min_core_junctions: 2
+  min_core_large: 1
+  min_core_multicaller_fraction: 0.5
+  cn_supported_classes: [CN_linked_gain, CN_linked_loss, CN_linked_gain_loss, CN_nested_gain, DUP-TRP_INV-DUP]
+
+classes:
+  # PI decision 2026-11-28: canonical rearrangement classes headline the
+  # manuscript; Nested_SV, Multi_breakpoint_cluster, Complex_other,
+  # Overlapping_types and INS+DEL go to the supplement unless validated.
+  headline: [DEL+INV, DUP+INV, DEL+DUP+INV, Complex_inversion, DUP-TRP_INV-DUP, CN_linked_gain,
+             CN_linked_loss, CN_linked_gain_loss, CN_nested_gain, Chromothripsis_like,
+             CN_plus_orientation_change, BND_cluster]
+
+validation:
+  tolerances_bp: [500, 1000, 2000]
+  null_shift_bp: 50000
+  support_fraction: 0.5
+  ins_len_ratio: 0.5        # DUP/BND junction supported by a truth INS of similar length
+  replicate_tol_bp: 500
+  replicate_min_junction_fraction: 0.75
