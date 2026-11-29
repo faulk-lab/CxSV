@@ -11,6 +11,7 @@ CONFIG = workflow.configfiles[0]
 rule all:
     input:
         f"{OUT}/inventory/summary.tsv",
+        f"{OUT}/profile/filter_cascade.tsv",
 
 
 rule inventory:
@@ -24,3 +25,18 @@ rule inventory:
         f"{OUT}/logs/inventory.log",
     shell:
         "python scripts/inventory_inputs.py --config {CONFIG} > {log} 2>&1"
+
+
+rule profile_structure:
+    """Phase 0: linked-core features per library x locus and the candidate HC filter cascade."""
+    input:
+        libraries=f"{OUT}/inventory/libraries.tsv",
+    output:
+        cascade=f"{OUT}/profile/filter_cascade.tsv",
+        features=f"{OUT}/profile/locus_features.tsv.gz",
+    threads: 12
+    log:
+        f"{OUT}/logs/profile_structure.log",
+    shell:
+        "python scripts/profile_cxsv_structure.py --config {CONFIG} --libraries {input.libraries} "
+        "--out {OUT}/profile --workers {threads} > {log} 2>&1"
