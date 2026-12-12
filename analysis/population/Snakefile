@@ -1,0 +1,182 @@
+# analysis/population — Part A: long-read CxSV population landscape.
+# Analysis-only (not fingerprinted). See docs/POPULATION_LANDSCAPE.md.
+#
+#   Phase 0  inventory, profile_structure
+#   Phase 1  build_catalog, assembly_truth, validate_tiers, diagnose_hc, compare_hc_rules, freeze_hc
+#   Phase 2  rules/burden.smk, rules/spectrum.smk, rules/frequency.smk (read the frozen hc/ tables)
+#   Phase 3  reconcile_sites, landscape_figures (manuscript Figure 7 and Supplementary Figure S1)
+#
+# Run from analysis/population:  snakemake -c 16 --configfile config/population.yaml
+
+configfile: "config/population.yaml"
+
+OUT = config["paths"]["out_dir"]
+CONFIG = workflow.configfiles[0]
+
+
+include: "rules/burden.smk"
+include: "rules/spectrum.smk"
+include: "rules/frequency.smk"
+
+
+rule all:
+    input:
+        f"{OUT}/inventory/summary.tsv",
+        f"{OUT}/profile/filter_cascade.tsv",
+        f"{OUT}/hc/hc_freeze.json",
+        f"{OUT}/diag/hc_rule_comparison.tsv",
+        rules.burden_all.input,
+        rules.spectrum_all.input,
+        rules.frequency_all.input,
+        f"{OUT}/reconcile/site_reconciliation.tsv",
+        f"{OUT}/figures/fig7_population_landscape.png",
+
+
+# ---------------------------------------------------------------- Phase 0
+rule inventory:
+    """Release pin, library/individual tables, comparator overlap, catalog profile."""
+    output:
+        summary=f"{OUT}/inventory/summary.tsv",
+        libraries=f"{OUT}/inventory/libraries.tsv",
+        individuals=f"{OUT}/inventory/individuals.tsv",
+        classes=f"{OUT}/inventory/class_counts.tsv",
+    log:
+        f"{OUT}/logs/inventory.log",
+    shell:
+        "python scripts/inventory_inputs.py --config {CONFIG} > {log} 2>&1"
+
+
+rule profile_structure:
+    """Linked-core features per library x locus and the candidate HC filter cascade."""
+    input:
+        libraries=f"{OUT}/inventory/libraries.tsv",
+    output:
+        cascade=f"{OUT}/profile/filter_cascade.tsv",
+        features=f"{OUT}/profile/locus_features.tsv.gz",
+    threads: 12
+    log:
+        f"{OUT}/logs/profile_structure.log",
+    shell:
+        "python scripts/profile_cxsv_structure.py --config {CONFIG} --libraries {input.libraries} "
+        "--out {OUT}/profile --workers {threads} > {log} 2>&1"
+
+
+# ---------------------------------------------------------------- Phase 1
+rule build_catalog:
+    """Per-library CxSV calls with linked core, breakend context and tiers."""
+    input:
+        libraries=f"{OUT}/inventory/libraries.tsv",
+    output:
+        calls=f"{OUT}/catalog/calls.parquet",
+        cj=f"{OUT}/catalog/core_junctions.parquet",
+        summary=f"{OUT}/catalog/tier_summary.tsv",
+    threads: 14
+    log:
+        f"{OUT}/logs/build_catalog.log",
+    shell:
+        "python scripts/build_catalog.py --config {CONFIG} --libraries {input.libraries} "
+        "--out {OUT}/catalog --workers {threads} > {log} 2>&1"
+
+
+rule assembly_truth:
+    """Per-individual truth junctions (HGSVC3, HPRC release 2)."""
+    input:
+        individuals=f"{OUT}/inventory/individuals.tsv",
+    output:
+        truth=f"{OUT}/truth/truth_junctions.parquet",
+        cpx=f"{OUT}/truth/hgsvc3_cpx.parquet",
+    threads: 8
+    log:
+        f"{OUT}/logs/assembly_truth.log",
+    shell:
+        "python scripts/build_assembly_truth.py --config {CONFIG} --individuals {input.individuals} "
+        "--out {OUT}/truth --bcftools bcftools --threads {threads} > {log} 2>&1"
+
+
+rule validate_tiers:
+    """Precision (assemblies, shifted null), HGSVC3 CPX recall, replicate concordance."""
+    input:
+        rules.build_catalog.output.calls,
+        rules.assembly_truth.output.truth,
+    output:
+        precision=f"{OUT}/validation/precision.tsv",
+        support=f"{OUT}/validation/call_support.parquet",
+    log:
+        f"{OUT}/logs/validate_tiers.log",
+    shell:
+        "python scripts/validate_tiers.py --config {CONFIG} --catalog {OUT}/catalog --truth {OUT}/truth "
+        "--out {OUT}/validation > {log} 2>&1"
+
+
+rule diagnose_hc:
+    """HC iteration: feature-level support by assemblies and replicates."""
+    input:
+        rules.validate_tiers.output.support,
+    output:
+        f"{OUT}/diag/diag_calls.parquet",
+        f"{OUT}/diag/diag_univariate.tsv",
+    log:
+        f"{OUT}/logs/diagnose_hc.log",
+    shell:
+        "python scripts/diagnose_hc.py --config {CONFIG} --catalog {OUT}/catalog --validation {OUT}/validation "
+        "--out {OUT}/diag --tol 1000 > {log} 2>&1"
+
+
+rule compare_hc_rules:
+    """HC iteration: candidate rules compared on size, assembly and replicate support."""
+    input:
+        f"{OUT}/diag/diag_calls.parquet",
+    output:
+        f"{OUT}/diag/hc_rule_comparison.tsv",
+        f"{OUT}/diag/headline_by_class_R1.tsv",
+    params:
+        headline=",".join(config["classes"]["headline"]),
+    log:
+        f"{OUT}/logs/compare_hc_rules.log",
+    shell:
+        "python scripts/compare_hc_rules.py --part-a {OUT} --headline '{params.headline}' > {log} 2>&1"
+
+
+rule freeze_hc:
+    """Frozen HC catalog (config tiers.version) consumed by every Phase 2 track."""
+    input:
+        rules.build_catalog.output.calls,
+    output:
+        f"{OUT}/hc/hc_freeze.json",
+        f"{OUT}/hc/hc_calls.parquet",
+        f"{OUT}/hc/hc_core_junctions.parquet",
+    log:
+        f"{OUT}/logs/freeze_hc.log",
+    shell:
+        "python scripts/freeze_hc.py --config {CONFIG} --catalog {OUT}/catalog --out {OUT}/hc > {log} 2>&1"
+
+
+# ---------------------------------------------------------------- Phase 3
+rule reconcile_sites:
+    """Agreement between the canonical (Frequency) and Spectrum site tables."""
+    input:
+        rules.frequency_all.input,
+        rules.spectrum_all.input,
+    output:
+        f"{OUT}/reconcile/site_reconciliation.tsv",
+    log:
+        f"{OUT}/logs/reconcile_sites.log",
+    shell:
+        "python scripts/reconcile_sites.py --part-a {OUT} --out {OUT}/reconcile > {log} 2>&1"
+
+
+rule landscape_figures:
+    """Manuscript Figure 7 and Supplementary Figure S1 from the module's summary tables."""
+    input:
+        rules.burden_all.input,
+        rules.spectrum_all.input,
+        rules.frequency_all.input,
+        f"{OUT}/diag/hc_rule_comparison.tsv",
+    output:
+        f"{OUT}/figures/fig7_population_landscape.png",
+        f"{OUT}/figures/figS_hc_definition.png",
+        f"{OUT}/figures/figure_checks.tsv",
+    log:
+        f"{OUT}/logs/landscape_figures.log",
+    shell:
+        "python figures/landscape_figures.py --part-a {OUT} --out {OUT}/figures > {log} 2>&1"

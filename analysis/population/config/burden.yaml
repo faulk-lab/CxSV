@@ -1,0 +1,69 @@
+# Burden track (analysis/population, Part A): per-genome CxSV burden,
+# technical-confounder models and the background rate of rare
+# gene-disrupting CxSVs. Read together with config/population.yaml.
+# Outputs: <paths.out_dir>/burden/  (paths.out_dir from population.yaml).
+
+burden:
+  out_subdir: burden
+  seed: 20261129
+
+  # Analysis set: the one selected library per individual that also passes
+  # library QC. HC requires library-QC pass, so a QC-flagged selected
+  # library has no HC calls by construction; counting it as zero would
+  # bias every mean downward.
+  analysis_set: selected_and_qc_pass
+
+  read_stats:
+    # Read-length summary from primary alignments that START inside these
+    # windows (unique, non-SD, non-centromeric CHM13 sequence; 8 Mb total).
+    # Counting reads by start position avoids the length bias of reads that
+    # merely overlap a window.
+    windows: ["chr2:50000000-52000000", "chr5:100000000-102000000",
+              "chr12:80000000-82000000", "chr20:40000000-42000000"]
+    exclude_flags: 2308        # 0x904: unmapped, secondary, supplementary
+    workers: 16
+    long_read_bp: 20000        # report the fraction of reads >= this length
+
+  rarity:
+    # Rarity proxy, independent of the Frequency track: each core junction is
+    # matched to release panel_junction_sites/carriers with the panel_match
+    # rule (svtype and contigs agree, both ends within tol_bp, INS length
+    # ratio >= ins_len_ratio). Its carrier count is the matched site that
+    # lists this individual as a carrier (max over such sites); if none, the
+    # max over all matched sites; if none matches, 1 (the individual itself).
+    # A call is rare when the median carrier fraction of its core junctions
+    # is < rare_carrier_fraction. Denominator: all panel individuals (1,582).
+    tol_bp: 500
+    ins_len_ratio: 0.5
+    rare_carrier_fraction: 0.01
+    sensitivity_fractions: [0.001, 0.005, 0.01, 0.05]
+
+  model:
+    # Negative-binomial GLM (NB2). alpha is estimated by profile maximum
+    # likelihood (lib.burden.estimate_alpha) on the full model of each outcome
+    # and then held fixed so deviances of nested models compare.
+    outcomes: [all_hc, headline, supplement, exonic, rare]
+    primary_outcomes: [all_hc, headline]
+    reference_stratum: ONT_1kGP_1019
+    reference_superpop: EUR
+    reference_sex: female
+    coverage_centre_x: 30        # log2(coverage / 30)
+    n50_centre_bp: 20000         # log2(read N50 / 20 kb)
+    excess_noise_unit: 0.1       # IRR per +10% depth noise beyond that expected at the genome's coverage
+    spline_df: 3                 # per-platform coverage-response spline
+    curve_points: 60
+    min_genomes_per_cell: 10     # superpop x stratum cells smaller than this are not reported as IRRs
+    sensitivity_min_coverage_x: 10   # refit the full model without very low-coverage genomes
+
+  background:
+    # ClinGen dosage: score 3 = sufficient evidence.
+    hi_score: 3
+    ts_score: 3
+    # Dosage-concordant hits (stricter): an HI3 gene counts only when a core
+    # breakend lies inside the gene body or the call is a loss-type class; a
+    # TS3 gene only for gain-type classes. A whole-gene duplication of an HI
+    # gene is not evidence of haploinsufficiency.
+    loss_classes: [DEL+INV, DEL+DUP+INV, CN_linked_loss, CN_linked_gain_loss, Chromothripsis_like]
+    gain_classes: [DUP+INV, DEL+DUP+INV, DUP-TRP_INV-DUP, CN_linked_gain, CN_linked_gain_loss, CN_nested_gain]
+    ci: wilson
+    ci_level: 0.95
