@@ -181,3 +181,27 @@ def test_tier1_locus_with_hundreds_of_genes_is_capped_and_renders(tmp_path):
     B = cr.sample_blocks(data([big, small]), None)
     cr.to_pdf(B, str(tmp_path / "big.pdf"), "Research report")                     # LayoutError before the cap
     assert (tmp_path / "big.pdf").read_bytes()[:5] == b"%PDF-"
+
+
+def test_reconstruction_text_is_capped_for_loci_with_hundreds_of_genes():
+    """Cancer cell lines (2026-12-12): a BND_cluster Tier 1 locus touching 970 genes gave a 7,103-character
+    reconstruction subtitle (matplotlib raster overflow) and a segment row taller than a page."""
+    gl = [(f"G{i:04d}", "whole") for i in range(1000)]
+    sub = cr.recon_subtitle({"segment_genes": {"A": gl}})
+    assert sub.startswith("G0000, G0001") and sub.endswith("+992 more genes") and len(sub) < 120
+    assert cr.recon_subtitle({"segment_genes": {"A": gl[:2]}}) == "G0000, G0001"
+    assert cr.recon_subtitle({}) == "no gene in the reconstructed segments"
+    res = {"segments": [{"name": "A", "kind": "internal", "chrom": "chr6", "start": 6240170, "end": 6406183}],
+           "segment_info": {"A": {"cn": 1.0, "source": "depth"}}, "segment_genes": {"A": gl}, "status": "resolved",
+           "summary": "test", "paths": {}}
+    seg = dict(cr.recon_rows(res))["Segments"]
+    assert seg.count("(whole)") == cr.RECON_SEGMENT_MAX_GENES
+    assert seg.endswith("and 990 more (full list in tier1_reconstruction.tsv)")
+
+
+def test_a_table_row_taller_than_a_page_splits(tmp_path):
+    pytest.importorskip("reportlab")
+    B = cr.sample_blocks(data([row("chr17:31902782-32067453", "Tier1_high_priority", 1.66)]), None)
+    B.append(("kv2", [["Long cell", " ".join(f"word{i}" for i in range(12000))]]))
+    cr.to_pdf(B, str(tmp_path / "long.pdf"), "Research report")                     # LayoutError before splitInRow
+    assert (tmp_path / "long.pdf").read_bytes()[:5] == b"%PDF-"
