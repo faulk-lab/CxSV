@@ -283,3 +283,39 @@ Bundles on the NAS (none deleted; deletion needs PI approval):
 Records on the NAS: `patient_test_runs/monkeymeth_v13_20261112/final_bundle_5a50ddef8710/` (round 2)
 and `final_bundle_718df799a826/` (round 3: re-scored runs, `summary/`, `identity_vs_5a50dde.tsv`);
 freya `/home/minknow/scratch/v13/r3/` (validation, PC).
+
+## 7. Report-only bundle from main 9a10f01 (2026-12-12): built and validated, not deployed
+
+Four breast cancer cell lines (HCC1428, HCC1937, MDA-MB-231, T47D; ONT R10.4.1 HAC v6.1.0, dorado-aligned
+to NCBI-named T2T) were run on 2026-12-09 through the deployed bundle (718df79): intake (all PASS) and the
+patient scorer. Records: NAS `patient_test_runs/cancer_lines_20261209/`; hs1 CRAMs in
+`/mnt/sargasso2/CxSV/datasets/test_patients_cancer_lines/`. The clinician report failed on three of them:
+Tier 1 loci touching hundreds of genes gave table cells taller than a page (reportlab LayoutError).
+
+The PI then asked to run them with the latest pipeline and to bring GitHub up to date:
+
+- PR #58 (population module), #59 (Tier 1 gene list capped at 30 and dosage list at 15) and #60
+  (reconstruction subtitle capped at 8 genes, per-segment gene lists at 10, `splitInRow=1` on every
+  report table) were merged, giving main `9a10f01`. With #57's reconstruction panels, a 970-gene
+  BND_cluster locus had produced a 7,103-character subtitle (matplotlib raster overflow).
+- main 9a10f01 differs from the tag commit 718df79 only in report code (#57, #59, #60), the
+  release-finalise tooling (#55) and the population module's environment files. Calling and scoring code are
+  identical (calling fingerprint unchanged), and the image key is unchanged (`cxsv-pipeline:ddfe0617e229`,
+  SIF `b1aed2bb…`).
+
+| | |
+|---|---|
+| bundle | `/mnt/sargasso1/CxSV/bundles/cxsv-bundle-20261212-9a10f01e67a7` (commit 9a10f01, untagged) |
+| panel release | `cxsv-panel-20261111-aa64baf08272` (panel-v1.3, finalised; release manifest `6ae39d76…`) |
+| size | 10,601,783,819 bytes; 2,379 files in `MANIFEST.sha256` (sha256 `a5c3ede67016207944acabd3531358d1300e5eeabbe168d89c554fcdf09395ce`) |
+| build note | make_bundle.sh warns that the release is tagged panel-v1.3 and the bundle commit carries no tag |
+| validation | `validate_bundle.sh` checks 1-10 PASS, failures 0 (offline Singularity 2,645 s, Docker 2,496 s, normal 2,481 s; check 7 no unexpected difference; check 10: 2,155 locus ids, 0 malformed) |
+| stand-in HG01868 | 0 Tier 1, 4 Tier 2, 26 Tier 3, 1,047 Benign_likely (as in section 6); 2-page report |
+| cancer lines | re-run downstream of the callers (no caller, filter, merge, depth or library-QC rule in the plan): `cxsv_scores.tsv`, `quarantined_loci.tsv`, `library_qc.tsv`, `cn/stats.json` and `cxsv_panel_status.tsv` byte-identical to the 718df79 run for all four; reports now render with reconstruction panels (19, 17, 7 and 13 pages) |
+
+Records: NAS `patient_test_runs/cancer_lines_20261212_9a10f01/` (run, `bundle_build_validation/` logs and the
+HG01868 report). The af53f86 bundle built on the way (`cxsv-bundle-20261212-af53f8679c99`) is superseded and
+was not validated.
+
+**Not deployed.** The current patient configuration is still `cxsv-bundle-20261113-718df799a826`. Switching
+patients to the 9a10f01 bundle, and whether it needs a tag first, is a PI decision (ROADMAP item 20).
