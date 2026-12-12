@@ -57,6 +57,10 @@ TOP = "Tier1_high_priority"
 REPORT_MAX_GENES = 30
 REPORT_MAX_DOSAGE = 15
 FULL_LIST_NOTE = " (full list in cxsv_scores.tsv)"
+# Reconstruction panels: the subtitle is one matplotlib line (thousands of characters overflow the
+# rasteriser) and the segment rows list genes per segment; the full lists are in tier1_reconstruction.tsv.
+RECON_SUBTITLE_MAX_GENES = 8
+RECON_SEGMENT_MAX_GENES = 10
 CLASS_PLAIN = {
     "DEL+INV": "deletion with an inverted segment",
     "DUP+INV": "duplication with an inverted segment",
@@ -535,7 +539,12 @@ def recon_subtitle(res):
     for g in res.get("broken_genes") or ():
         if g not in genes:
             genes.append(g)
-    return ", ".join(genes) if genes else "no gene in the reconstructed segments"
+    if not genes:
+        return "no gene in the reconstructed segments"
+    if len(genes) > RECON_SUBTITLE_MAX_GENES:
+        k = len(genes) - RECON_SUBTITLE_MAX_GENES
+        return ", ".join(genes[:RECON_SUBTITLE_MAX_GENES]) + f" +{k} more gene{'' if k == 1 else 's'}"
+    return ", ".join(genes)
 
 
 def recon_rows(res):
@@ -559,7 +568,9 @@ def recon_rows(res):
         fate = ("deleted" if visits == 0 else (f"{visits} copies" if visits and visits > 1 else "kept")) \
             if visits is not None else "not placed"
         gl = (res.get("segment_genes") or {}).get(s["name"], [])
-        gtxt = ", ".join(f"{g} ({w})" for g, w in gl) if gl else "no gene"
+        gtxt = ", ".join(f"{g} ({w})" for g, w in gl[:RECON_SEGMENT_MAX_GENES]) if gl else "no gene"
+        if len(gl) > RECON_SEGMENT_MAX_GENES:
+            gtxt += f" and {len(gl) - RECON_SEGMENT_MAX_GENES} more (full list in tier1_reconstruction.tsv)"
         segs.append(f"{s['name']} {s['chrom']}:{s['start']:,}-{s['end']:,} ({size_txt(s['end'] - s['start'])}): "
                     f"{cn}; on the derivative: {fate}; genes: {gtxt}")
     if segs:
@@ -819,7 +830,8 @@ def to_pdf(blocks, path, footer):
                 cw = [W * 0.2, W * 0.8]
             else:
                 cw = [W * x / sum(b[2]) for x in b[2]]
-            t = Table(data, colWidths=cw, repeatRows=1 if k == "table" else 0)
+            t = Table(data, colWidths=cw, repeatRows=1 if k == "table" else 0,
+                      splitInRow=1)   # a row taller than a page splits instead of LayoutError
             sty = [("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#B0B7C0")), ("VALIGN", (0, 0), (-1, -1), "TOP"),
                    ("LEFTPADDING", (0, 0), (-1, -1), 3), ("RIGHTPADDING", (0, 0), (-1, -1), 3),
                    ("TOPPADDING", (0, 0), (-1, -1), 2), ("BOTTOMPADDING", (0, 0), (-1, -1), 2)]
