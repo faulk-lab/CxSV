@@ -51,6 +51,12 @@ import cxsv_report_figure as rfig  # noqa: E402
 import cxsv_scoring as sc          # noqa: E402
 
 TOP = "Tier1_high_priority"
+# Tier 1 detail tables list at most this many genes / dosage entries: a cell taller than one page
+# stops reportlab (LayoutError), and cancer genomes have Tier 1 loci touching hundreds of genes.
+# The full lists stay in cxsv_scores.tsv.
+REPORT_MAX_GENES = 30
+REPORT_MAX_DOSAGE = 15
+FULL_LIST_NOTE = " (full list in cxsv_scores.tsv)"
 CLASS_PLAIN = {
     "DEL+INV": "deletion with an inverted segment",
     "DUP+INV": "duplication with an inverted segment",
@@ -192,7 +198,14 @@ def genes_plain(g, max_genes=None):
     return ", ".join(out)
 
 
-def dosage_plain(row):
+def genes_affected_cell(row):
+    """Tier 1 table cell: dosage-sensitive genes first, at most REPORT_MAX_GENES."""
+    ranked = genes_ranked(row)
+    n = len([x for x in ranked.split(",") if x])
+    return genes_plain(ranked, max_genes=REPORT_MAX_GENES) + (FULL_LIST_NOTE if n > REPORT_MAX_GENES else "")
+
+
+def dosage_plain(row, max_items=None):
     """Genes with ClinGen HI/TS 1-3 or LOEUF < 0.35, plus curated ClinGen regions hit."""
     keep = []
     for m in re.finditer(r"([^;\s(]+):(\w+)\(HI ([^,]+),TS ([^,]+),LOEUF ([^)]+)\)", str(row.get("gene_dosage_value"))):
@@ -206,6 +219,9 @@ def dosage_plain(row):
     reg = str(row.get("region_dosage_value", "none"))
     if reg not in ("none", "NA", "") and not reg.startswith("off"):
         keep.append(f"ClinGen region: {reg}")
+    if max_items and len(keep) > max_items:
+        k = len(keep) - max_items
+        keep = keep[:max_items] + [f"and {k} more" + FULL_LIST_NOTE]
     return "; ".join(keep) if keep else "no gene or region with ClinGen HI/TS 1\u20133"
 
 
@@ -424,8 +440,8 @@ def sample_blocks(D, figure=None, recons=None):
             kv = [["Size / structure", f"{size_txt(r['Size'])}; {CLASS_PLAIN.get(r['Cmplx_Class'], r['Cmplx_Class'])} "
                                        f"[{r['Cmplx_Class']}; SV types {r.get('SV_Types', 'NA')}; "
                                        f"{fmt_int(r.get('N_Junctions'))} junctions]"],
-                  ["Genes affected", genes_plain(genes_ranked(r))],
-                  ["Dosage sensitivity", dosage_plain(r)],
+                  ["Genes affected", genes_affected_cell(r)],
+                  ["Dosage sensitivity", dosage_plain(r, max_items=REPORT_MAX_DOSAGE)],
                   ["Population frequency", f"{pan}; {cat}"],
                   ["Score", f"{float(r['Total_Score']):.2f} (Tier 1 threshold {thr:.2f})"],
                   ["Contributing features", "; ".join(f"{f.replace('_', ' ')} {p:+.2f} ({short_value(f, v, r)})"

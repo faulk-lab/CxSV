@@ -161,3 +161,23 @@ def test_rule_is_wired_into_the_patient_workflow():
     import cxsv_fingerprint as fpm
     assert not any("report" in f for f in fpm.CALLING_CODE)
     json.dumps(T)                                                           # serialisable for the text rule
+
+
+def test_tier1_locus_with_hundreds_of_genes_is_capped_and_renders(tmp_path):
+    """Cancer cell lines (2026-12-09): a Tier 1 locus touching ~1,000 genes made one table cell taller than a
+    page and reportlab stopped with LayoutError. The table now lists 30 genes and 15 dosage entries."""
+    genes = ",".join(f"G{i:04d}:lost" for i in range(1000)) + ",NF1:broken"
+    dosage = "; ".join(f"G{i:04d}:lost(HI 3,TS 0,LOEUF 0.10)" for i in range(60)) + "; NF1:broken(HI 3,TS 0,LOEUF 0.449)"
+    big = row("chr8:49909000-146259331", "Tier1_high_priority", 3.13, cls="CN_linked_gain_loss", genes=genes,
+              gene_dosage_value=dosage)
+    cell = cr.genes_affected_cell(big)
+    assert cell.endswith("and 971 more genes" + cr.FULL_LIST_NOTE)
+    assert cell.count("(deleted)") + cell.count("(disrupted)") == cr.REPORT_MAX_GENES
+    d = cr.dosage_plain(big, max_items=cr.REPORT_MAX_DOSAGE)
+    assert d.count("ClinGen HI") == cr.REPORT_MAX_DOSAGE and d.endswith("and 46 more" + cr.FULL_LIST_NOTE)
+    small = row("chr17:31902782-32067453", "Tier1_high_priority", 1.66)
+    assert cr.genes_affected_cell(small) == "NF1 (disrupted), RNF135 (deleted)"       # short lists unchanged
+    pytest.importorskip("reportlab")
+    B = cr.sample_blocks(data([big, small]), None)
+    cr.to_pdf(B, str(tmp_path / "big.pdf"), "Research report")                     # LayoutError before the cap
+    assert (tmp_path / "big.pdf").read_bytes()[:5] == b"%PDF-"
