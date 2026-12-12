@@ -456,6 +456,17 @@ per fix, each with a test. None changes the calling fingerprint
 
 ## Queued
 
+### 20. Report-only bundle 9a10f01 — built and validated 2026-12-12; patient switch awaits the PI
+
+`cxsv-bundle-20261212-9a10f01e67a7` (panel-v1.3 release, same image) adds the reconstruction panels (#57) and
+the long-list fixes (#59, #60) for patients. It passed validate_bundle.sh 1-10, and HG01868 is unchanged
+(panel_v1.3/README.md section 7). Open:
+
+- (a) switch patients to it (the bundle commit is untagged; panel-v1.3 tags 718df79);
+- (b) reconstruction panel cosmetics on complex loci: the orange "ambiguous (see text)" label overlaps a long
+  "inferred:" line, and the six-item legend is crowded;
+- (c) cancer genomes exceed the soft page guideline by 1-2 pages (warning only).
+
 ### 16. panel-v1.3 follow-ups from panel-v1.2 — done; tagged and deployed 2026-11-13 (decisions 21, 22)
 
 **Outcome (2026-11-12).** (a)–(o) are implemented and merged. D1–D5 outcomes:
