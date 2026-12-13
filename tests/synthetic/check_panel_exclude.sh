@@ -8,8 +8,9 @@
 #
 # 1. A second patient run (own results root) with panel_exclude_individuals:
 #    [panel2]. panel2 is RARE's only panel carrier, so RARE must become private
-#    (0 carriers), COMMON stays public with 2 carriers, and every locus has
-#    Panel_Individuals = Panel_Callable = 2.
+#    (0 carriers), COMMON stays public with 2 carriers, every locus has
+#    Panel_Individuals = 2, and Panel_Callable is 2 (NA only for a locus
+#    without junctions, as without the option).
 # 2. Calling is untouched: the CxSV master table and the junction table are
 #    byte-identical to the default run; the calling fingerprint is the same.
 # 3. The exclusion is stated: scoring_params.json 'panel_exclusion', a line in

@@ -642,8 +642,10 @@ item-10 calibration (`calibration/graded_privacy/leaveout_status.py`, section 6b
   "Panel exclusion" row in its QC table plus "(N left out)" next to the background-panel size.
 - **Default:** with the option empty none of this appears, and every output is byte-identical to
   a run without the option. Checked on the synthetic run (main c0c95bd vs this change: all status,
-  score, feature and catalog-hit tables identical; only run timestamps differ) and on real data
-  (HG00318's own panel-v1.3 loci: all four classifier outputs identical).
+  score, feature and catalog-hit tables identical; the other differences are run timestamps, the
+  release's git `dirty` flag (the change was tested uncommitted) and the release-manifest sha256
+  that both feed) and on real data (HG00318's own panel-v1.3 loci: all four classifier outputs
+  identical).
 
 **Copy-number 'public' labeling is not covered by the option.** A copy-number-linked candidate
 whose segments are all seen in other panel genomes is dropped as `public_cn` before it becomes a
