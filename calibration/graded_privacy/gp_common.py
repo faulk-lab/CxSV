@@ -54,31 +54,10 @@ def excluded(individual, families, mode):
     raise ValueError(mode)
 
 
-class ExcludingIndex:
-    """A cxsv_matching.SiteIndex whose sites lose the excluded carriers.
-
-    query() returns the same matched sites as the wrapped index (the coordinate
-    envelopes of the released panel are kept) with carrier_set minus the
-    excluded individuals, so cxsv_matching.junction_carriers and
-    classify_locus run unchanged. A site left with no carriers still matches
-    but contributes no carrier, which is what removing it would do to the
-    status (validated against true rebuilds in validate_rebuild.py)."""
-
-    def __init__(self, index, exclude):
-        self.index = index
-        self.exclude = frozenset(exclude)
-
-    def query(self, j, tolerance, ins_len_ratio):
-        hits = self.index.query(j, tolerance, ins_len_ratio)
-        if not self.exclude:
-            return hits
-        out = []
-        for s in hits:
-            if s["carrier_set"] & self.exclude:
-                s = dict(s)
-                s["carrier_set"] = s["carrier_set"] - self.exclude
-            out.append(s)
-        return out
+# A cxsv_matching.SiteIndex whose sites lose the excluded carriers. It lives in
+# workflow/lib/cxsv_matching.py since the patient option panel_exclude_individuals
+# uses the same code (docs/SCORING.md); re-exported here for the calibration scripts.
+ExcludingIndex = cm.ExcludingIndex
 
 
 def locus_id(row):

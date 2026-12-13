@@ -246,6 +246,42 @@ class SiteIndex:
         return hits
 
 
+class ExcludingIndex:
+    """A SiteIndex whose sites lose the carriers in `exclude`.
+
+    query() returns the same matched sites as the wrapped index (the coordinate
+    envelopes of the released panel are kept) with carrier_set minus the
+    excluded individuals, so junction_carriers and classify_locus run
+    unchanged. A site left with no carriers still matches but contributes no
+    carrier, which is what removing the individuals from the panel does to the
+    status (validated against true panel rebuilds for the item-10 leave-out
+    calibration, calibration/graded_privacy/validate_rebuild.sh).
+
+    Used by the patient option panel_exclude_individuals
+    (scripts/classify_patient_cxsv.py --exclude-individuals; docs/SCORING.md) and
+    by the leave-one-out calibration (calibration/graded_privacy/gp_common.py).
+    A site whose carriers lost someone is a copy carrying `n_excluded_carriers`,
+    so callers can tell that its released allele frequency counted them."""
+
+    def __init__(self, index, exclude):
+        self.index = index
+        self.exclude = frozenset(exclude)
+
+    def query(self, j, tolerance, ins_len_ratio):
+        hits = self.index.query(j, tolerance, ins_len_ratio)
+        if not self.exclude:
+            return hits
+        out = []
+        for s in hits:
+            gone = s["carrier_set"] & self.exclude
+            if gone:
+                s = dict(s)
+                s["carrier_set"] = s["carrier_set"] - self.exclude
+                s["n_excluded_carriers"] = len(gone)
+            out.append(s)
+        return out
+
+
 def junction_carriers(j, index, tolerance, ins_len_ratio):
     """(set of panel individuals carrying junction j, matched sites)."""
     hits = index.query(j, tolerance, ins_len_ratio)

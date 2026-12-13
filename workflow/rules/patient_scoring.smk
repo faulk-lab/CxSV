@@ -69,6 +69,27 @@ def patient_info(cohort, sample):
     return info
 
 
+def panel_exclusion_record(cohort, sample):
+    """scoring_params.json 'panel_exclusion' block (only when panel_exclude_individuals is set).
+
+    Junction- and locus-level panel matching leave every listed individual out
+    (classify_patient_cxsv.py). Copy-number 'public_cn' labeling of copy-number-
+    linked candidates is decided in fingerprinted code (scripts/cn_linkage.py), which
+    leaves out only the sample's own individual_id (sample sheet column); listed
+    individuals other than that one still count there, and the report says so."""
+    if not PANEL_EXCLUDE:
+        return None
+    with open(f"{PANEL_RELEASE}/panel_individuals.tsv") as fh:
+        n_release = sum(1 for _ in fh) - 1
+    own = SAMPLE_TABLE[(cohort, sample)].individual_id
+    return {"individuals": list(PANEL_EXCLUDE), "n_excluded": len(PANEL_EXCLUDE),
+            "panel_individuals_release": n_release,
+            "panel_individuals_used": n_release - len(PANEL_EXCLUDE),
+            "sample_individual_id": own,
+            "cn_public_left_out": [x for x in PANEL_EXCLUDE if x == own],
+            "cn_public_still_counted": [x for x in PANEL_EXCLUDE if x != own]}
+
+
 def parent_junctions(wildcards):
     info = patient_info(wildcards.cohort, wildcards.sample)
     out = {}
@@ -174,8 +195,11 @@ rule scoring_params:
     """The weights, tiers, resources and patient information this run scores with."""
     input:
         release  = f"{PANEL_RELEASE}/{cxsv_release.METADATA}",
-        manifest = f"{PANEL_RELEASE}/{cxsv_release.MANIFEST}"
+        manifest = f"{PANEL_RELEASE}/{cxsv_release.MANIFEST}",
+        individuals = f"{PANEL_RELEASE}/panel_individuals.tsv"
     output: f"{S}/scoring/scoring_params.json"
+    params:
+        panel_exclude = ",".join(PANEL_EXCLUDE)    # a change of the option re-runs this rule
     run:
         with open(input.release) as fh:
             rel = _json.load(fh)
@@ -199,6 +223,9 @@ rule scoring_params:
             "library_qc": {k: (config.get("library_qc") or {}).get(k)
                            for k in ("conservative_mode", "conservative", "k")},
         }
+        excl = panel_exclusion_record(wildcards.cohort, wildcards.sample)
+        if excl:                                   # absent by default: output unchanged without the option
+            body["panel_exclusion"] = excl
         with open(output[0], "w") as fh:
             _json.dump(body, fh, indent=2, sort_keys=True)
 

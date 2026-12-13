@@ -615,6 +615,81 @@ docs/panel_v1.3/README.md). Nine test genomes: BOC_5883 loses `chrN:62452837-624
 and `chr17:0-5037000` (public CN_linked_loss, Tier 2, whose only junction is the artefact);
 five loci in five genomes lose one junction each.
 
+## 6g. Panel exclusion (`panel_exclude_individuals`; PI decision 2026-12-13)
+
+A positive control built on a genome that is itself a panel member (the HG00318 control,
+docs/POSITIVE_CONTROL.md) would find its own host's rearrangements in the panel. The patient
+option `panel_exclude_individuals` (config/patient.yaml, default `[]`; not fingerprinted) scores
+a run **as if the listed individuals were not in the panel**, with the leave-one-out rules of the
+item-10 calibration (`calibration/graded_privacy/leaveout_status.py`, section 6b):
+
+- **Junction and locus matching** (`classify_patient_cxsv.py --exclude-individuals`): the released
+  junction sites are matched as before, but the excluded individuals are removed from every
+  matched site's carriers (`cxsv_matching.ExcludingIndex`, shared with the calibration). So they
+  no longer count in `Panel_Carriers` / `panel_carriers`, `Panel_Junctions_Seen`,
+  `Panel_Best_Junction_Fraction`, the platform and superpopulation breakdowns or the
+  informational `Panel_Region_Carriers` / `Panel_Hotspot`. `Panel_Status` and `panel_status`
+  follow from those counts.
+- **Denominators:** they are removed from `Panel_Individuals` (and thus from `Panel_Carrier_Freq`)
+  and from `Panel_Callable` / `panel_callable`.
+- A junction's `panel_af` is `.` when a matched site counted an excluded carrier, because the
+  released allele frequency includes them.
+- Every id must be an individual of the release's `panel_individuals.tsv`. The workflow stops
+  when it is parsed otherwise, so a typo cannot exclude nobody without notice.
+- **Stated in the outputs:** `scoring/scoring_params.json` gets a `panel_exclusion` block (ids,
+  panel size before and after, copy-number handling, below). The score report gets a
+  "panel exclusion" line under the panel-release line, and the clinician report gets a
+  "Panel exclusion" row in its QC table plus "(N left out)" next to the background-panel size.
+- **Default:** with the option empty none of this appears, and every output is byte-identical to
+  a run without the option. Checked on the synthetic run (main c0c95bd vs this change: all status,
+  score, feature and catalog-hit tables identical; the other differences are run timestamps, the
+  release's git `dirty` flag (the change was tested uncommitted) and the release-manifest sha256
+  that both feed) and on real data (HG00318's own panel-v1.3 loci: all four classifier outputs
+  identical).
+
+**Copy-number 'public' labeling is not covered by the option.** A copy-number-linked candidate
+whose segments are all seen in other panel genomes is dropped as `public_cn` before it becomes a
+locus. That decision is made in fingerprinted code (`scripts/cn_linkage.py`, rule
+`sample_cn_linkage`), which leaves out only the **sample's own `individual_id`** (sample-sheet
+column). Changing it would change the calling fingerprint, so this option does not touch it.
+For a control on a panel genome, set the control's sample-sheet `individual_id` to the host's
+panel id: copy-number counting then leaves the host out too. The report says which case applies
+("copy-number public labeling leaves out the same individual" or "... still counts <ids>").
+Two smaller gaps remain, both in fingerprinted code:
+
+- The host's library stays one of the PoN libraries of its stratum (HG00318: 1 of 235
+  `ONT_LRSC_R10` PoN members), so its depth is one of the 235 values behind the per-bin PoN
+  median.
+- Listed individuals other than the sample's own `individual_id` still count in copy-number
+  public labeling.
+
+For the HG00318 control the copy-number gap is small. HG00318 has 11 segments in panel-v1.3's
+`cn/panel_cn_segments.tsv`, and none overlaps the simulation window of any of the 17 planted
+events (E01–E13, L01–L04). The nearest is 2.54 Mb from E07. The host's segments can affect only
+the host's own copy-number candidates, and only if `individual_id` is not set to HG00318.
+
+**Validation** (2026-12-13):
+
+- *Against the calibration* (`calibration/graded_privacy/check_panel_exclusion.sh`): HG00318's
+  own 1,207 panel-v1.3 CxSV loci (33,253 junctions) were classified as a patient against the
+  panel-v1.3 release. Without the option, all 1,207 are
+  public. With `HG00318` excluded, 1,013 are public, 191 shared_junctions and 3 private, and
+  `Panel_Individuals` is 1,581 instead of 1,582. Every column (`Panel_Callable` aside) is
+  identical to `leaveout_status.py` LOIO for that genome, with 0 differing cells over all loci
+  and junctions. `Panel_Callable` drops by 1 at 966 loci. At the other 241, HG00318's own mask
+  is not callable at every junction.
+- *Unit tests:* `tests/unit/test_panel_exclusion.py` covers several cases. A locus whose only
+  carrier is excluded becomes private. Excluding one of two carriers keeps a locus public with
+  one carrier. The callability denominators drop. An empty option is byte-identical. An unknown
+  id stops the run. The report lines appear only when the option is set. None of the touched
+  files is in `CALLING_CODE`.
+- *Synthetic CI test:* `tests/synthetic/check_panel_exclude.sh` runs a second synthetic patient
+  run with `panel_exclude_individuals: [panel2]`. RARE (panel2's alone) becomes private, COMMON
+  stays public with 2 carriers, and `Panel_Individuals` and `Panel_Callable` are 2. The CxSV
+  master and junction tables and the calling fingerprint match the default run, and the
+  exclusion is stated in all three reports. An unknown id is refused at parse time.
+- The calling fingerprint is unchanged: aa64baf08272 (panel-v1.3) for main and for this change.
+
 ## 7. Known limitations and open findings
 
 - **The ClinGen gene list underserves duplications here.** The 2026-10-28 file
