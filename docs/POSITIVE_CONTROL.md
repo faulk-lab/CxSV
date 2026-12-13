@@ -63,6 +63,39 @@ event), so it never competes with the gene events in pathogenicity scoring
 (item 5): 6 segments over 35 kb, B deleted, C and E inverted, 4 junctions.
 Expected: a CxSV, **public with exactly 3 panel carriers**.
 
+## New host build: HG00318 (2026-12-13)
+
+Sample 3559's reads probably cannot be released, so the control was rebuilt on
+the public 1kGP LRSC R10 genome **HG00318** (EUR/FIN, female, single library,
+library QC pass, no relatives in the panel). HG00318 is itself a panel member, so
+it must be left out of panel matching when the control is scored. The rest of
+this document still describes the 3559 build, and the 3559 files stay in place
+unchanged.
+
+- **Unchanged:** the catalogue (E01-E12 `release/truth/events.yaml`, same hs1
+  coordinates), `build/` haplotypes (a fresh `build_haplotypes.py` rebuild is
+  byte-identical) and the truth files (identical checksums). E13 and L01-L04 builds
+  and truth, and the E13 reads of the background carriers HG00125/HG00111/HG00096,
+  are also unchanged.
+- **New:** host = the exact panel alignment
+  `1kGP_LRSC_ONT_CHM13/HG00318_PMDV_FINAL.haplotagged.bam` (md5 `cd36c596...`;
+  minimap2 2.24-r1122 `-y -x map-ont -a --eqx -k 17`, hs1 contigs in natural
+  order, no `@RG`; 18,574,401 primary records and **no supplementary, secondary or
+  unmapped records**, with SA tags kept on primaries). The read model is
+  `train_read_model.py`, the scripted 3559 recipe (mean read 9,282 bp, N50 28,450,
+  identity 98.48%). Simulated reads, seed 318, come to local depth 45-59x per event.
+  The whole file carries `SM:pos_control_HG00318` (host `RG ID:HG00318`, simulated
+  `ID:sim`).
+- **Splice:** 15,129 host reads removed, 12,487 simulated reads added; primaries
+  18,574,401 -> 18,571,759 (checked). Spliced/host depth: median 1.04 over 1,501
+  bins (3559: 0.99). About 6% of host read bases sit in the supplementary
+  alignments that the host file lacks, so its primary-only depth reads low.
+- **Driver:** `tests/positive_control/build_pc_host.sh stage verify model splice
+  check addons figures publish`. Release:
+  `/mnt/sargasso1/CxSV/datasets/pos_control_HG00318/` (`README.md`, `MD5SUMS`).
+  The lab drivers (`tests/lab/pos_control_*.sh`) still default to the 3559 CRAM.
+  Point `POS_CRAM`/`PC` at the new release when the control is re-run.
+
 ## How it is built
 
 All stages are scripts in `tests/positive_control/`; outputs live under

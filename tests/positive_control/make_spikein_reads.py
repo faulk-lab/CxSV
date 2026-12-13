@@ -12,7 +12,10 @@ with exactly the method of simulate_and_splice.py:
      simulate_and_splice.py), seed = --seed * 100 + host index (+50 for ref);
   3. reads are aligned like the panel (minimap2 2.24, -x map-ont -a --eqx -K 4g,
      hs1 k17 index) with read group ID:sim_<EVENT>, SM = the host's own SM;
-  4. only reads with an alignment overlapping a replace window are kept.
+  4. only reads with an alignment overlapping a replace window are kept;
+  5. if the host has the hs1 contigs in another @SQ order (e.g. the HG00318 control),
+     the kept reads are re-sorted into the host's order, so the run-time
+     `samtools merge` with the host keeps coordinate order.
 
 Outputs in --out:
   <host>.<EVENT>.sim.bam(.bai)   reads to splice into that host
@@ -33,7 +36,7 @@ import os
 import statistics
 import subprocess
 
-from simulate_and_splice import median_depth, read_bed, read_stats, sh, sh_out, simulate
+from simulate_and_splice import median_depth, read_bed, read_stats, reorder_like_host, sh, sh_out, simulate
 
 
 def host_sm(cram, ref):
@@ -93,6 +96,7 @@ def main():
         sh(f"samtools view -L {bed} {allb} | cut -f1 | sort -u > {keep}")
         out_bam = os.path.join(a.out, f"{name}.{a.event}.sim.bam")
         sh(f"samtools view -b -N {keep} -o {out_bam} {allb} && samtools index {out_bam}")
+        reorder_like_host(out_bam, cram, a.ref)
         n_keep = sum(1 for _ in open(keep))
         plan.write(f"{name}\t{cram}\t{sm}\t{depth:.1f}\t{ploidy}\t{alt_depth:.2f}\t{ref_depth:.2f}\t"
                    f"{n_alt}\t{n_ref}\t{n_keep}\n")
