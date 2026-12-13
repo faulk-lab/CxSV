@@ -133,3 +133,70 @@ def test_tree_snapshot_compare(tmp_path):
     d = ts.compare(str(a), str(b))
     assert any(x.startswith("changed: x.txt") for x in d) and "only after: new.txt" in d
     assert ts.main(["--compare", str(a), str(b)]) == 1
+
+
+# ── membership rebuild (panel-v1.4): restricted sample sheets + extra --forcerun ──
+
+def test_make_aggregate_yaml_sample_sheets_dir(builds, tmp_path):
+    old, new, desc, depth, strata = builds
+    cfg = json.load(open(old / "aggregate.yaml"))
+    cfg["panel_cohorts"] = {"A": {"samples": "/reg/A.tsv", "platform": "ONT"},
+                            "B": {"samples": "/reg/B.tsv", "platform": "PACBIO"}}
+    (old / "aggregate.yaml").write_text(json.dumps(cfg))
+    sheets = tmp_path / "sheets"; sheets.mkdir()
+    (sheets / "A.tsv").write_text("sample_id\n")
+    with pytest.raises(SystemExit):                       # B has no restricted sheet
+        may.main([str(old), str(new), str(desc), "--sample-sheets-dir", str(sheets)])
+    (sheets / "B.tsv").write_text("sample_id\n")
+    may.main([str(old), str(new), str(desc), "--sample-sheets-dir", str(sheets)])
+    out = json.load(open(new / "aggregate.yaml"))["panel_cohorts"]
+    assert out["A"] == {"samples": str(sheets / "A.tsv"), "platform": "ONT"}
+    assert out["B"]["samples"] == str(sheets / "B.tsv") and out["B"]["platform"] == "PACBIO"
+
+
+def _fake_snakemake_args(tmp_path):
+    """Like _fake_snakemake, but the dry run echoes its arguments and the workflow has the
+    pooled rules a membership rebuild forces."""
+    b = tmp_path / "bin2"; b.mkdir()
+    f = b / "snakemake"
+    f.write_text("""#!/usr/bin/env bash
+case " $* " in
+  *" --list-rules "*) printf 'sample_vcf_to_bed\\ncalling_fingerprint\\nrun_svim\\npanel_callability_masks\\npanel_sniffles_population\\n' ;;
+  *" -n "*) echo "ARGS $*"
+            printf 'Job stats:\\njob count\\npanel_sniffles_population 1\\ntotal 1\\n\\n' ;;
+esac
+""")
+    f.chmod(f.stat().st_mode | stat.S_IEXEC)
+    return b
+
+
+def test_rebuild_downstream_forcerun_unholds(builds, tmp_path):
+    old, new, desc, depth, strata = builds
+    may.main([str(old), str(new), str(desc), "--cn-depth-precomputed", str(depth), "--cn-strata-table", str(strata)])
+    _new_code(new)
+    b = _fake_snakemake_args(tmp_path)
+    # without the variable the planned panel_sniffles_population job is a held-rule job: stop
+    r = _run([str(old), str(new), "2", "--plan-old"], tmp_path, b)
+    assert r.returncode == 1 and "held-rule jobs" in r.stdout
+    os.environ["CXSV_REBUILD_FORCERUN"] = "panel_callability_masks panel_sniffles_population"
+    try:
+        r = _run([str(old), str(new), "2", "--plan-old"], tmp_path, b)
+    finally:
+        del os.environ["CXSV_REBUILD_FORCERUN"]
+    assert r.returncode == 0, r.stdout + r.stderr
+    plan = (new / "provenance" / "dryrun_oldtree.txt").read_text()
+    assert "--forcerun sample_vcf_to_bed calling_fingerprint panel_callability_masks panel_sniffles_population" in plan
+    allowed = (tmp_path / "wd" / "plan_old" / "allowed.txt").read_text().split()
+    assert "panel_sniffles_population" in allowed and "run_svim" not in allowed
+
+
+def test_rebuild_downstream_forcerun_unknown_rule(builds, tmp_path):
+    old, new, desc, depth, strata = builds
+    may.main([str(old), str(new), str(desc), "--cn-depth-precomputed", str(depth), "--cn-strata-table", str(strata)])
+    _new_code(new)
+    os.environ["CXSV_REBUILD_FORCERUN"] = "no_such_rule"
+    try:
+        r = _run([str(old), str(new), "2", "--plan-old"], tmp_path, _fake_snakemake_args(tmp_path))
+    finally:
+        del os.environ["CXSV_REBUILD_FORCERUN"]
+    assert r.returncode == 1 and "no_such_rule is not a rule" in r.stdout

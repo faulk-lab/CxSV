@@ -46,6 +46,18 @@
 # the reused files are re-checked against the inventory and the release is
 # verified.
 #
+# Membership change (panel-v1.4: one genome per individual, library-QC-flagged genomes
+# removed; docs/panel_v1.4/README.md): NEW/aggregate.yaml points panel_cohorts at the
+# restricted sample sheets (make_aggregate_yaml.py --sample-sheets-dir), so every rule
+# that pools samples must re-run although its per-sample inputs are reused.
+# CXSV_REBUILD_FORCERUN="rule ..." adds rules to --forcerun (plan-old and the run; not
+# --resume) and takes them off the held list: panel_callability_masks (the release
+# callability/ directory and samples.tsv), panel_sniffles_population (Sniffles2
+# population mode over the members' .snf files) and the cohort SURVIVOR merges
+# cohort_population_vcf / cohort_consensus_vcf (whose inputs are held per-sample
+# merged_sv.vcf files, so no dry run plans them). Their downstream rules follow. Each
+# name must be a rule of the workflow. Not fingerprinted (build tooling).
+#
 # Copy-number track (panel-v1.2, roadmap item 15): cn_depth is new and not held,
 # so NEW_BUILD/aggregate.yaml must set cn_depth_precomputed (the cn_depth_v1
 # full-panel depth pass; cn_depth.sh then verifies and links each file and fails
@@ -69,6 +81,10 @@ source "$CODE/scripts/panel_build/lib.sh"
 [ "$(cat "$CODE/COMMIT")" = "$(cat "$CODE/workflow/COMMIT" 2>/dev/null)" ] \
     || cp "$CODE/COMMIT" "$CODE/workflow/COMMIT"     # release.json source.commit (cxsv_release.source_info)
 HELD='run_sniffles|run_cutesv|run_svim|filter_sniffles|filter_cutesv|filter_svim|merge_sv_callers|check_cram_reference|build_ref_cache|tool_versions|callable_mask|panel_callability_masks|panel_sniffles_population'
+FORCE_EXTRA=(${CXSV_REBUILD_FORCERUN:-})
+for r in ${FORCE_EXTRA[@]+"${FORCE_EXTRA[@]}"}; do        # a forced rule is not held
+    HELD="$(printf '%s' "$HELD" | tr '|' '\n' | grep -v -x -F "$r" | paste -sd '|' -)"
+done
 ulimit -Sn "$(ulimit -Hn)"
 WD="${CXSV_REBUILD_WORKDIR:-$NEW/aggregate}" TMP="$HOME/scratch/cxsv_panel_build/tmp/aggregate-$(basename "$NEW")"
 mkdir -p "$WD" "$NEW/provenance"
@@ -87,10 +103,14 @@ sm() { cxsv_container "$WD" "$TMP" snakemake -s "$CODE/workflow/panel/Snakefile"
         --configfile "$CFG" --cores "$CORES" "$@"; }
 sm --list-rules 2>/dev/null | grep -vE '^[[:space:]]' | awk '{print $1}' | sort -u > "$WD/rules.txt"
 grep -v -x -E "$HELD" "$WD/rules.txt" > "$WD/allowed.txt"
+for r in ${FORCE_EXTRA[@]+"${FORCE_EXTRA[@]}"}; do
+    grep -q -x -F "$r" "$WD/rules.txt" || { echo "CXSV_REBUILD_FORCERUN: $r is not a rule of the workflow; stop"; exit 1; }
+done
+[ -z "${CXSV_REBUILD_FORCERUN:-}" ] || echo "extra --forcerun (membership rebuild): ${CXSV_REBUILD_FORCERUN}"
 ARGS=(--allowed-rules $(cat "$WD/allowed.txt") --keep-going --printshellcmds)
-if $PLANOLD; then ARGS+=(--forcerun sample_vcf_to_bed calling_fingerprint); DRYOUT="$NEW/provenance/dryrun_oldtree.txt"
+if $PLANOLD; then ARGS+=(--forcerun sample_vcf_to_bed calling_fingerprint ${FORCE_EXTRA[@]+"${FORCE_EXTRA[@]}"}); DRYOUT="$NEW/provenance/dryrun_oldtree.txt"
 elif $RESUME; then ARGS+=(--rerun-incomplete); DRYOUT="$WD/dryrun.resume.txt"
-else ARGS+=(--forcerun sample_vcf_to_bed calling_fingerprint); DRYOUT="$WD/dryrun.txt"; fi
+else ARGS+=(--forcerun sample_vcf_to_bed calling_fingerprint ${FORCE_EXTRA[@]+"${FORCE_EXTRA[@]}"}); DRYOUT="$WD/dryrun.txt"; fi
 sm -n "${ARGS[@]}" > "$DRYOUT" 2>&1
 awk '/^Job stats/{f=1} f{print} f && /^$/{exit}' "$DRYOUT"
 held=$(awk -v re="^($HELD)\$" '/^Job stats/{f=1} f && $1 ~ re {s+=$2} f && /^$/{exit} END{print s+0}' "$DRYOUT")
