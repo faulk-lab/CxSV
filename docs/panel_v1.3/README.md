@@ -315,7 +315,9 @@ The PI then asked to run them with the latest pipeline and to bring GitHub up to
 
 Records: NAS `patient_test_runs/cancer_lines_20261212_9a10f01/` (run, `bundle_build_validation/` logs and the
 HG01868 report). The af53f86 bundle built on the way (`cxsv-bundle-20261212-af53f8679c99`) is superseded and
-was not validated.
+was not validated; it was deleted on 2026-12-12 with PI approval (bundle.json, MANIFEST.sha256, bundle.env,
+README.md, size and a deletion note in `build/panel-v1.3/provenance/deleted_bundle_20261212-af53f8679c99/`; the three
+kept bundles re-verified against their manifests).
 
 **Not deployed.** The current patient configuration is still `cxsv-bundle-20261113-718df799a826`. Switching
-patients to the 9a10f01 bundle, and whether it needs a tag first, is a PI decision (ROADMAP item 20).
+patients to the 9a10f01 bundle, and whether it needs a tag first, is a PI decision (ROADMAP item 20). PI, 2026-12-12: not yet; patients stay on 718df79.

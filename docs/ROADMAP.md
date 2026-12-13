@@ -462,7 +462,7 @@ per fix, each with a test. None changes the calling fingerprint
 the long-list fixes (#59, #60) for patients. It passed validate_bundle.sh 1-10, and HG01868 is unchanged
 (panel_v1.3/README.md section 7). Open:
 
-- (a) switch patients to it (the bundle commit is untagged; panel-v1.3 tags 718df79);
+- (a) switch patients to it (the bundle commit is untagged; panel-v1.3 tags 718df79) — PI 2026-12-12: not yet;
 - (b) reconstruction panel cosmetics on complex loci: the orange "ambiguous (see text)" label overlaps a long
   "inferred:" line, and the six-item legend is crowded;
 - (c) cancer genomes exceed the soft page guideline by 1-2 pages (warning only).
