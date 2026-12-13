@@ -722,3 +722,23 @@ downstream-only rebuild applies; `callable_mask.sh` changed only in its log line
 | `scripts/panel_build/check_callable_identity.sh` | held callability masks against the new code |
 | `scripts/panel_build/compare_builds.py` | per-genome loci, blind span, junction identity, old vs new |
 | `tests/unit/test_link_upstream.py` | link selection, verify, refusal, params-only and cn/ side files, `--exclude`, driver side-file check (8 tests) |
+
+## Membership change (panel-v1.4, 2026-12-13)
+
+A panel whose sample set changes but whose calling code does not (panel-v1.4: one genome
+per individual, library-QC-flagged genomes removed; [panel_v1.4/README.md](panel_v1.4/README.md))
+is rebuilt with the same downstream-only procedure, plus:
+
+- member-restricted cohort sample sheets (`scripts/select_panel_members.py --sheets-out`),
+  named in the new `aggregate.yaml` by `make_aggregate_yaml.py --sample-sheets-dir DIR`
+  (every cohort's `samples` becomes `DIR/<cohort>.tsv`);
+- `link_upstream.py --exclude '^samples/<cohort>/<sample>/'` for every non-member, so
+  the new tree holds the members only;
+- `CXSV_REBUILD_FORCERUN="panel_callability_masks panel_sniffles_population
+  cohort_population_vcf cohort_consensus_vcf"` for `rebuild_downstream.sh` (`--plan-old`
+  and the run): these rules pool held per-sample files, so no dry run plans them; the
+  variable adds them to `--forcerun` and takes them off the held list. Unknown rule
+  names stop the script.
+
+Tests: `tests/unit/test_rebuild_tooling.py` (sheets directory, forced rules un-held,
+unknown rule), `tests/unit/test_select_panel_members.py`.
