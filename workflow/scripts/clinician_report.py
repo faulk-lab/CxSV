@@ -362,6 +362,13 @@ def qc_rows(D):
     rows.append(["Quarantined (non-reference contig)", qv])
     fp, status = D["fp"]
     rows.append(["Panel compatibility", f"{status or 'NA'} (calling fingerprint {fp[:12] if fp else 'NA'})"])
+    X = (D.get("P") or {}).get("panel_exclusion")
+    if X:                                          # config panel_exclude_individuals; no row by default
+        v = (f"{', '.join(X['individuals'])} left out of panel matching (configured exclusion): background panel "
+             f"{fmt_int(X['panel_individuals_used'])} of {fmt_int(X['panel_individuals_release'])} individuals")
+        if X.get("cn_public_still_counted"):
+            v += (f"; copy-number public labeling still counts {', '.join(X['cn_public_still_counted'])}")
+        rows.append(["Panel exclusion", v])
     return rows
 
 
@@ -425,7 +432,8 @@ def sample_blocks(D, figure=None, recons=None):
         ["Sample ID", s, "Specimen", T.get("specimen", "")],
         ["Test", T.get("test", ""), "Reference genome", T.get("reference", "")],
         ["Pipeline bundle", D["bundle"] or "not run from an offline bundle",
-         "Background panel", f"{P.get('panel_release_id', 'NA')}; {n_panel} presumed-healthy individuals"],
+         "Background panel", f"{P.get('panel_release_id', 'NA')}; {n_panel} presumed-healthy individuals"
+         + (f" ({P['panel_exclusion']['n_excluded']} left out)" if P.get("panel_exclusion") else "")],
         ["Calling fingerprint", f"{fp[:12] if fp else 'NA'} ({status or 'NA'} with panel)",
          "Report date", D["date"] + (f"; code {D['commit'][:12]}" if D["commit"] else "")],
     ] + ([["Rendering", D["rendered_from"], "", ""]] if D.get("rendered_from") else [])))

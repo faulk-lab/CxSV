@@ -42,6 +42,9 @@ jobs:
       - name: run panel + patient on the synthetic dataset and check results
         shell: bash -el {0}
         run: CORES=4 bash tests/synthetic/run_synthetic.sh "$RUNNER_TEMP/synth"
+      - name: panel_exclude_individuals (leave-out of panel matching; not fingerprinted)
+        shell: bash -el {0}
+        run: CORES=4 bash tests/synthetic/check_panel_exclude.sh "$RUNNER_TEMP/synth"
       - name: caller memory requests and SVIM retry (rules/caller_resources.smk, not fingerprinted)
         shell: bash -el {0}
         run: bash tests/synthetic/check_caller_resources.sh "$RUNNER_TEMP/synth"
@@ -72,5 +75,6 @@ jobs:
             ${{ runner.temp }}/synth/panel_build/nodes/*/ledger.tsv
             ${{ runner.temp }}/synth/panel_build/nodes/*/logs/**
             ${{ runner.temp }}/synth/caller_resources_dryrun.log
+            ${{ runner.temp }}/synth/exclude*.log
             ${{ runner.temp }}/intake/*.log
             ${{ runner.temp }}/intake/results/intake/*/logs/**

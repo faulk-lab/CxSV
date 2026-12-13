@@ -30,6 +30,19 @@ close to Panel_Individuals) from "the panel could not have seen it"
 release is verified against its manifest first (refused if it does not
 verify) and the callability masks and flank are taken from it.
 
+Panel exclusion (config panel_exclude_individuals; --exclude-individuals): the
+listed panel individuals are left out of panel matching exactly as in the
+leave-one-out calibration (calibration/graded_privacy/leaveout_status.py): their
+junction-site carriers no longer count (cxsv_matching.ExcludingIndex; the sites'
+coordinate envelopes are kept), they are removed from Panel_Individuals, from
+Panel_Callable / panel_callable and from the informational region carriers, so
+every Panel_* column is computed as if they were not in the panel. A junction's
+panel_af is '.' when a matched site counted an excluded carrier (the released
+allele frequency included them). Used to score a positive control built on a
+panel genome (docs/POSITIVE_CONTROL.md). An id that is not a panel individual
+is an error. Empty (the default): outputs are byte-identical to a run without
+the option.
+
 Outputs
 -------
 --out-all        master table + Panel_Junctions, Panel_Junctions_Seen, Panel_Carriers,
@@ -127,6 +140,17 @@ def breakdown(carriers, inds, field):
     return ";".join(f"{k}:{v}" for k, v in sorted(c.items())) or "none"
 
 
+def parse_exclusion(spec, inds):
+    """Set of panel individual ids from a comma-separated list (empty: none).
+    An id that is not in panel_individuals.tsv stops the run (a typo would
+    otherwise silently exclude nobody)."""
+    ids = {x.strip() for x in (spec or "").split(",") if x.strip()}
+    unknown = sorted(ids - set(inds))
+    if unknown:
+        sys.exit(f"--exclude-individuals: not panel individual(s) of this release: {', '.join(unknown)}")
+    return ids
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--master-table", required=True)
@@ -144,6 +168,9 @@ def main():
                     help="panel release: verified against its manifest; callability masks + flank from it")
     ap.add_argument("--callability-dir", default=None, help="callability masks (default: <release>/callability)")
     ap.add_argument("--flank", type=int, default=None, help="callability flank (default: from release.json)")
+    ap.add_argument("--exclude-individuals", default="",
+                    help="comma-separated panel individual ids left out of panel matching "
+                         "(config panel_exclude_individuals; default none)")
     ap.add_argument("--out-all", required=True)
     ap.add_argument("--out-private", required=True)
     ap.add_argument("--out-bed", required=True)
@@ -164,8 +191,14 @@ def main():
         sys.exit("--callability-dir needs --flank (or --release-dir)")
 
     inds = load_panel_individuals(a.panel_individuals)
+    excl = parse_exclusion(a.exclude_individuals, inds)
+    inds = {k: v for k, v in inds.items() if k not in excl}
     n_panel = len(inds)
     index = cm.SiteIndex(cm.read_carriers(a.panel_carriers))
+    if excl:
+        index = cm.ExcludingIndex(index, excl)
+        print(f"panel exclusion: {len(excl)} panel individual(s) left out of panel matching: "
+              + ",".join(sorted(excl)), file=sys.stderr)
     site_af = load_site_af(a.panel_sites)
     region = load_region_calls(a.panel_calls)
     junctions = cj.read_table(a.junctions)
@@ -173,7 +206,7 @@ def main():
     callable_at = {}
     if a.callability_dir:
         sets = cc.callable_individuals(a.callability_dir, junctions, a.flank)
-        callable_at = {id(j): s for j, s in zip(junctions, sets)}
+        callable_at = {id(j): (s - excl if excl else s) for j, s in zip(junctions, sets)}
     for j in junctions:
         for L in j["loci"]:
             by_locus[L].append(j)
@@ -191,6 +224,8 @@ def main():
             carriers, hits = cm.junction_carriers(j, index, a.tolerance, a.ins_len_ratio)
             afs = [site_af.get((s["svtype"], s["chrom1"], s["pos1"], s["chrom2"], s["pos2"], s["svlen"]), ".")
                    for s in hits]
+            if any(s.get("n_excluded_carriers") for s in hits):
+                afs = []                       # the released AF counted an excluded individual
             afs = [float(x) for x in afs if x not in (".", "")]
             row = [j["chrom1"], j["pos1"], j["chrom2"], j["pos2"], j["svtype"], j["svlen"], j["locus_id"],
                    j["supp_vec"], j["dosage"], len(hits), len(carriers), n_callable([j]),
@@ -217,6 +252,8 @@ def main():
             res = cm.classify_locus(by_locus.get(locus_id, []), index, a.tolerance, a.ins_len_ratio,
                                     a.min_junction_fraction, a.min_carriers)
             reg = region_carriers(region, r["Chr"], start, end, a.window)
+            if excl:
+                reg -= excl
             carriers = res["carriers"]
             r["Panel_Junctions"] = res["n_junctions"]
             r["Panel_Junctions_Seen"] = res["n_seen"]
@@ -240,7 +277,8 @@ def main():
                 fb.write(f"{r['Chr']}\t{start}\t{end}\n")
     print(f"{a.master_table}: {len(rows)} CxSV loci: " + ", ".join(f"{counts[s]} {s}" for s in cm.STATUSES)
           + f" (panel of {n_panel} individuals; tolerance {a.tolerance} bp, min junction fraction "
-          f"{a.min_junction_fraction}, min carriers {a.min_carriers})", file=sys.stderr)
+          f"{a.min_junction_fraction}, min carriers {a.min_carriers}"
+          + (f"; {len(excl)} excluded: {','.join(sorted(excl))}" if excl else "") + ")", file=sys.stderr)
 
 
 if __name__ == "__main__":

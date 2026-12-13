@@ -675,6 +675,26 @@ def panel_release_line(P):
             f"{P['panel_match']['tolerance']} bp, min junction fraction {P['panel_match']['min_junction_fraction']}")
 
 
+def panel_exclusion_lines(P):
+    """Report lines for config panel_exclude_individuals (scoring_params.json 'panel_exclusion');
+    none when the option is empty, so a default report is unchanged."""
+    X = P.get("panel_exclusion")
+    if not X:
+        return []
+    L = [f"- **panel exclusion: {X['n_excluded']} panel individual(s) left out of panel matching "
+         f"({', '.join(X['individuals'])}; config panel_exclude_individuals)**: their junction carriers do not "
+         f"count and the panel denominators are {X['panel_individuals_used']} of "
+         f"{X['panel_individuals_release']} individuals (Panel_Individuals, Panel_Callable)"]
+    if X.get("cn_public_still_counted"):
+        L.append(f"  - copy-number public labeling (fingerprinted cn_linkage) still counts "
+                 f"{', '.join(X['cn_public_still_counted'])}; it leaves out only the sample's own individual_id "
+                 f"({X.get('sample_individual_id', 'NA')})")
+    else:
+        L.append(f"  - copy-number public labeling leaves out the same individual (the sample's individual_id "
+                 f"{X.get('sample_individual_id', 'NA')})")
+    return L
+
+
 def sample_qc_section(SX, dn, loci, P):
     """'Sample QC and sex check' lines of the score report (roadmap items 16c, 16e, 16f)."""
     S = ["\n## Sample QC and sex check\n"]
@@ -724,6 +744,7 @@ def write_report(a, P, loci, SX, qc=None, dn=None):
     if dn and dn["state"] == "high":
         L.append(f"- **{dn['text']}**")
     L.append(panel_release_line(P))
+    L.extend(panel_exclusion_lines(P))
     vers = resource_versions(P.get("scoring_resources", {}).get("manifest"))
     if vers:
         L.append("- resources: " + "; ".join(f"{f} ({s} {v}, sha256 {h})" for f, s, v, h, _ in vers

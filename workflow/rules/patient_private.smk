@@ -28,7 +28,13 @@
 #    individuals callable at the locus's junctions (both breakpoints of every
 #    junction), from the release's callability masks — so a private locus in
 #    a region the panel could not see is not mistaken for a rare one.
+#    panel_exclude_individuals (config/patient.yaml; default empty): panel
+#    individuals left out of this matching as in the leave-one-out calibration
+#    (carriers, Panel_Callable and Panel_Individuals); used for a positive
+#    control built on a panel genome (docs/SCORING.md "Panel exclusion").
 # ═══════════════════════════════════════════════════════════════════════════════
+
+import shlex as _shlex         # noqa: E402
 
 import cxsv_release            # noqa: E402
 
@@ -44,6 +50,28 @@ if not _release_check["ok"]:
         f"[patient] panel release {PANEL_RELEASE} does not verify against its "
         f"{cxsv_release.MANIFEST}; refusing it ({len(_release_check['problems'])} problem(s)):\n  "
         + "\n  ".join(_release_check["problems"][:20]))
+
+
+def _panel_exclusion():
+    """config panel_exclude_individuals as a sorted list of panel individual ids.
+    Checked when the workflow is parsed: a list of strings, each a panel individual
+    of the release (a typo would otherwise silently exclude nobody)."""
+    ids = config.get("panel_exclude_individuals") or []
+    if isinstance(ids, str) or not all(isinstance(x, str) and x.strip() for x in ids):
+        raise ValueError("[patient] panel_exclude_individuals must be a list of panel individual ids, "
+                         f"got {ids!r}")
+    ids = sorted({x.strip() for x in ids})
+    if ids:
+        with open(f"{PANEL_RELEASE}/panel_individuals.tsv") as fh:
+            known = {line.split("\t", 1)[0] for line in fh}
+        unknown = [x for x in ids if x not in known]
+        if unknown:
+            raise ValueError(f"[patient] panel_exclude_individuals: not individual(s) of the panel release "
+                             f"{PANEL_RELEASE}: {', '.join(unknown)}")
+    return ids
+
+
+PANEL_EXCLUDE = _panel_exclusion()
 
 
 def release_listed_files():
@@ -134,7 +162,8 @@ rule classify_patient_cxsv:
         ins_ratio     = MATCH.get("ins_len_ratio", 0.5),
         min_fraction  = MATCH.get("min_junction_fraction", 0.75),
         min_carriers  = MATCH.get("min_carriers", 1),
-        window        = MATCH.get("hotspot_window", 1000)
+        window        = MATCH.get("hotspot_window", 1000),
+        exclude       = (f"--exclude-individuals {_shlex.quote(','.join(PANEL_EXCLUDE))} " if PANEL_EXCLUDE else "")
     log: f"{S}/logs/classify_patient_cxsv.log"
     shell:
         """
@@ -143,7 +172,7 @@ rule classify_patient_cxsv:
             --panel-individuals {input.individuals} --panel-calls {input.calls} \
             --tolerance {params.tolerance} --ins-len-ratio {params.ins_ratio} \
             --min-junction-fraction {params.min_fraction} --min-carriers {params.min_carriers} \
-            --window {params.window} --release-dir {PANEL_RELEASE} \
+            --window {params.window} --release-dir {PANEL_RELEASE} {params.exclude}\
             --out-all {output.all_loci} --out-private {output.private} \
             --out-bed {output.bed} --out-junctions {output.junctions} 2> {log}
         """

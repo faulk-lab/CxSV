@@ -362,7 +362,23 @@ $B/run_cxsv.sh patient --workdir /scratch/run1 --config patient.yaml \
 ```
 
 `patient.yaml` holds `patient_runs` (sample sheets with absolute paths under
-the `--bind` directories) and `threads`. `run_cxsv.sh` mounts the bundle
+the `--bind` directories) and `threads`. It may also set
+`panel_exclude_individuals`, a list of panel individual ids (default `[]`). The
+listed individuals are left out of panel matching: their carriers no longer count,
+and they leave the `Panel_Individuals` / `Panel_Callable` denominators
+(docs/SCORING.md, section 6g). This is for a positive control built on a panel
+genome, e.g. the HG00318 control:
+
+```yaml
+patient_runs:
+  pc_hg00318: {samples: /data/pc/sheet.tsv}   # sheet: individual_id HG00318 (copy-number public counting)
+panel_exclude_individuals: [HG00318]
+```
+
+The option is not fingerprinted, and an id that is not in the release's
+`panel_individuals.tsv` stops the run. The score report and the clinician report
+state the exclusion. Leave the option empty for patients: with it empty, every
+output is byte-identical to a run without it. `run_cxsv.sh` mounts the bundle
 read-only and isolates the container:
 
 - **Singularity/Apptainer:** `--containall` (no `$HOME`, no host environment)

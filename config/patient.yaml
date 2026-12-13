@@ -52,6 +52,21 @@ panel_match:
   min_carriers: 1
   hotspot_window: 1000
 
+# Panel individuals left out of panel matching (not fingerprinted; default none).
+# Their junction-site carriers no longer count, and they are removed from the
+# Panel_Individuals and Panel_Callable denominators, exactly as in the item-10
+# leave-one-out calibration (calibration/graded_privacy/leaveout_status.py), so
+# Panel_Status, Panel_Carriers etc. are what a panel without them would give.
+# For a positive control built on a panel genome (docs/POSITIVE_CONTROL.md):
+#   panel_exclude_individuals: [HG00318]
+# and set the control's sample-sheet individual_id to the same id: copy-number
+# 'public_cn' labeling (fingerprinted scripts/cn_linkage.py) leaves out only the
+# sample's own individual_id. Ids must be individuals of the panel release
+# (panel_individuals.tsv) or the run stops. The score report and the clinician
+# report state the exclusion (docs/SCORING.md, "Panel exclusion"). Empty: every
+# output is byte-identical to a run without the option.
+panel_exclude_individuals: []
+
 # Exploratory use only: continue (and record the differences) when this run's
 # calling fingerprint differs from the panel's.
 allow_fingerprint_mismatch: false
