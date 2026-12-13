@@ -289,7 +289,7 @@ freya `/home/minknow/scratch/v13/r3/` (validation, PC).
 Four breast cancer cell lines (HCC1428, HCC1937, MDA-MB-231, T47D; ONT R10.4.1 HAC v6.1.0, dorado-aligned
 to NCBI-named T2T) were run on 2026-12-09 through the deployed bundle (718df79): intake (all PASS) and the
 patient scorer. Records: NAS `patient_test_runs/cancer_lines_20261209/`; hs1 CRAMs in
-`/mnt/sargasso2/CxSV/datasets/test_patients_cancer_lines/`. The clinician report failed on three of them:
+`/mnt/sargasso1/CxSV/datasets/test_patients_cancer_lines/` (moved from sargasso2 on 2026-12-12). The clinician report failed on three of them:
 Tier 1 loci touching hundreds of genes gave table cells taller than a page (reportlab LayoutError).
 
 The PI then asked to run them with the latest pipeline and to bring GitHub up to date:
