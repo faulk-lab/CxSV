@@ -30,7 +30,13 @@
 # All samtools/python steps run inside the bundle's SIF with no network.
 # ADDONS="dir ..." (default "$PC/addons/E13") lists the add-ons to splice; each has
 # MD5SUMS, reads/<ID>.replace.bed, reads/pos_control.<ID>.sim.bam and truth/.
-# SKIP_MD5=1 skips the 100 GB MD5 of step 0. Exit 0 = the run finished (event
+# SKIP_MD5=1 skips the 100 GB MD5 of step 0.
+# Host options (positive control rebuilt on panel member HG00318, 2026-12-13):
+#   PC=/mnt/sargasso1/CxSV/datasets/pos_control_HG00318 POS_CRAM=$PC/release/pos_control_HG00318.hs1.minimap2.cram
+#   PC_INDIVIDUAL=HG00318    sample-sheet individual_id (cn_linkage leaves it out of CN public counting)
+#   PANEL_EXCLUDE="HG00318"  config panel_exclude_individuals (host left out of panel junction matching)
+# Defaults reproduce the 3559 runs (individual_id pos_control_3559, no exclusion).
+# Exit 0 = the run finished (event
 # verdicts are reported, not enforced: E13 is expected to FAIL against a real
 # panel, whose genomes do not carry the spike-in).
 # =============================================================================
@@ -40,6 +46,7 @@ PC="${PC:-/mnt/sargasso1/CxSV/datasets/pos_control}"
 POS_CRAM="${POS_CRAM:-$PC/release/pos_control_3559.hs1.minimap2.cram}"
 ADDONS="${ADDONS:-${ADDON:-$PC/addons/E13}}"
 EVENTS="${EVENTS:-/bundle/repo/tests/positive_control/events.yaml}"
+PC_INDIVIDUAL="${PC_INDIVIDUAL:-pos_control_3559}"; PANEL_EXCLUDE="${PANEL_EXCLUDE:-}"
 ADDON_IDS=""; for a in $ADDONS; do ADDON_IDS="${ADDON_IDS:+$ADDON_IDS+}$(basename "$a")"; done
 # shellcheck disable=SC1091
 source "$BUNDLE/bundle.env"
@@ -63,7 +70,7 @@ hdr "0. provenance"
 echo "bundle $CXSV_BUNDLE_ID commit $CXSV_COMMIT release $CXSV_RELEASE_ID SIF $CXSV_SIF_SHA256"
 echo "input $POS_CRAM ($(stat -c %s "$POS_CRAM") bytes)"
 if [ "${SKIP_MD5:-0}" != 1 ]; then
-    want=$(awk '$2=="pos_control_3559.hs1.minimap2.cram"{print $1}' "$PC/release/MD5SUMS")
+    want=$(awk -v f="$(basename "$POS_CRAM")" '$2==f || $2=="./"f {print $1}' "$(dirname "$POS_CRAM")/MD5SUMS")
     got=$(md5sum "$POS_CRAM" | cut -c1-32)
     [ "$got" = "$want" ] && echo "release CRAM md5 $got matches MD5SUMS" || { echo "release CRAM md5 $got != $want"; exit 1; }
 fi
@@ -114,12 +121,16 @@ fi
 cat "$OUT.splice.ok"
 
 hdr "3. patient run from the bundle (Singularity, network off)"
-printf 'sample_id\talignment\tindividual_id\tplatform\npos_control\t%s\tpos_control_3559\tONT\n' "$OUT" > "$IN/patient.tsv"
+printf 'sample_id\talignment\tindividual_id\tplatform\npos_control\t%s\t%s\tONT\n' "$OUT" "$PC_INDIVIDUAL" > "$IN/patient.tsv"
 cat > "$IN/pos_control_full.yaml" <<YAML
 patient_runs:
   pos_control: {samples: "$IN/patient.tsv"}
 threads: {samtools: 4, sv_callers: $CORES}
 YAML
+if [ -n "$PANEL_EXCLUDE" ]; then
+    echo "panel_exclude_individuals: [$(echo $PANEL_EXCLUDE | tr ' ' ',')]" >> "$IN/pos_control_full.yaml"
+fi
+echo "sheet individual_id $PC_INDIVIDUAL; panel_exclude_individuals [${PANEL_EXCLUDE}]"
 t=$(date +%s)
 "$RUN" patient --runtime "$(basename "$RT")" --workdir "$W/run" --config "$IN/pos_control_full.yaml" \
     --bind "$IN" --cores "$CORES" > "$W/patient_run.log" 2>&1 || { tail -40 "$W/patient_run.log"; exit 1; }

@@ -26,7 +26,11 @@
 #      results root and requires byte-identical records (determinism).
 #
 #   bash tests/lab/pos_control_regression.sh [WORKDIR] [N_BACKGROUND]
-# Env: CORES (16), RERUN (0), POS_CRAM / TRUTH / ADDON to override the release paths.
+# Env: CORES (16), RERUN (0), PC (release root), POS_CRAM / TRUTH / ADDON to override the release paths,
+#      PC_INDIVIDUAL (sample-sheet individual_id of the control; default pos_control_3559).
+#      New host (2026-12-13): PC=/mnt/sargasso1/CxSV/datasets/pos_control_HG00318
+#      POS_CRAM=$PC/release/pos_control_HG00318.hs1.minimap2.cram PC_INDIVIDUAL=HG00318
+#      (HG00318 is not among the sliced ONT-1019 backgrounds, so no panel exclusion is needed here).
 # Needs the cxsv-pipeline env. Exit 0 = every event meets its expectation or is a
 # listed known failure (tests/positive_control/known_failures.tsv) that still fails.
 # =============================================================================
@@ -36,7 +40,8 @@ W="$(mkdir -p "${1:-$HOME/scratch/cxsv_posctrl_regression}" && cd "${1:-$HOME/sc
 N="${2:-10}"
 CORES="${CORES:-16}"
 RERUN="${RERUN:-0}"
-PC=/mnt/sargasso1/CxSV/datasets/pos_control
+PC="${PC:-/mnt/sargasso1/CxSV/datasets/pos_control}"
+PC_INDIVIDUAL="${PC_INDIVIDUAL:-pos_control_3559}"
 POS_CRAM="${POS_CRAM:-$PC/release/pos_control_3559.hs1.minimap2.cram}"
 TRUTH="${TRUTH:-$PC/release/truth}"
 ADDON="${ADDON:-$PC/addons/E13}"
@@ -93,8 +98,8 @@ done
 for h in $SPIKE_HOSTS; do
     grep -q -P "^$h\t" "$W/background.tsv" || { echo "E13 carrier $h is not among the $N backgrounds"; exit 1; }
 done
-printf 'sample_id\talignment\tindividual_id\tplatform\npos_control\t%s\tpos_control_3559\tONT\n' \
-  "$W/crams/pos_control.cram" > "$W/patient.tsv"
+printf 'sample_id\talignment\tindividual_id\tplatform\npos_control\t%s\t%s\tONT\n' \
+  "$W/crams/pos_control.cram" "$PC_INDIVIDUAL" > "$W/patient.tsv"
 
 site_yaml() {  # site_yaml PATIENT_ROOT > file
 cat <<YAML

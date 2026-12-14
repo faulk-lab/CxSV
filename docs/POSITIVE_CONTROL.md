@@ -95,6 +95,12 @@ unchanged.
   `/mnt/sargasso1/CxSV/datasets/pos_control_HG00318/` (`README.md`, `MD5SUMS`).
   The lab drivers (`tests/lab/pos_control_*.sh`) still default to the 3559 CRAM.
   Point `POS_CRAM`/`PC` at the new release when the control is re-run.
+- **Result against panel-v1.4 (2026-12-14; `docs/pc_hg00318_v14/README.md`).** Run with
+  `PC=... POS_CRAM=... PC_INDIVIDUAL=HG00318 PANEL_EXCLUDE=HG00318` (full genome) and `PC_INDIVIDUAL=HG00318`
+  (ten slices). Full genome: 16 Tier 1 loci, all in planted events (0 off-target), 87/87 junctions exact,
+  13/17 verdicts; L01 (*PLP1*) and L02 drop to Tier 2 (a copy-number boundary inside *PLP1* removes its
+  triplosensitivity points; a common host BND joins the L02 locus). Ten slices: 13/13 PASS, 41/41 exact,
+  rerun byte-identical.
 
 ## How it is built
 

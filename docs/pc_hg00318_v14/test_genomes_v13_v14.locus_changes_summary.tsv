@@ -1,0 +1,11 @@
+sample	loci_same_id	panel_status_changed	total_score_changed	panel_carriers_changed	tier_changed
+BOC_1882	1139	6	3	874	0
+BOC_2057	1274	6	0	957	0
+BOC_2865	1207	3	1	947	0
+BOC_3537	1198	8	3	934	1
+BOC_3559	1211	6	1	957	0
+BOC_4433	1149	3	0	929	0
+BOC_5002	1172	11	3	920	0
+BOC_5883	1190	3	1	926	0
+BOC_7308	1101	5	1	922	0
+total	10641	51	13	8366	1
