@@ -23,6 +23,12 @@ network, from material whose origin can be checked. This document defines:
    with that commit's calling fingerprint. **After every patient run, check the sex call**
    (section 5).
    6a–6c below are the earlier bundles.
+   **Candidate, not deployed (2026-12-14):** panel-v1.4 release `cxsv-panel-20261213-aa64baf08272`
+   (one genome per individual, library-QC-flagged genomes removed: 1,560 genomes; same calling
+   fingerprint as panel-v1.3; untagged, not finalized) and bundle
+   `cxsv-bundle-20261214-39988f364cd3` (main 39988f3). Record:
+   [panel_v1.4/README.md](panel_v1.4/README.md). Patients stay on 718df799a826 until the PI
+   approves a tag and a switch.
 
 ## 1. Panel release
 

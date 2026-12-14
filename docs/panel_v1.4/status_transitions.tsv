@@ -1,0 +1,17 @@
+set	status_v13	status_v14	n
+all loci	absent	private	20
+all loci	absent	public	19
+all loci	absent	shared_junctions	4
+all loci	private	absent	17
+all loci	private	private	2956
+all loci	public	absent	117
+all loci	public	private	18
+all loci	public	public	1533999
+all loci	public	shared_junctions	5074
+all loci	shared_junctions	absent	31
+all loci	shared_junctions	private	37
+all loci	shared_junctions	public	952
+all loci	shared_junctions	shared_junctions	118368
+Tier 1 in either	private	private	126
+Tier 1 in either	public	shared_junctions	2
+Tier 1 in either	shared_junctions	shared_junctions	138

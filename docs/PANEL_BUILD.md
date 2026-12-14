@@ -735,10 +735,19 @@ is rebuilt with the same downstream-only procedure, plus:
 - `link_upstream.py --exclude '^samples/<cohort>/<sample>/'` for every non-member, so
   the new tree holds the members only;
 - `CXSV_REBUILD_FORCERUN="panel_callability_masks panel_sniffles_population
-  cohort_population_vcf cohort_consensus_vcf"` for `rebuild_downstream.sh` (`--plan-old`
-  and the run): these rules pool held per-sample files, so no dry run plans them; the
-  variable adds them to `--forcerun` and takes them off the held list. Unknown rule
-  names stop the script.
+  cohort_population_vcf cohort_consensus_vcf plot_breakpoint_resolution"` for
+  `rebuild_downstream.sh` (`--plan-old` and the run): these rules pool held per-sample
+  files, so no dry run plans them; the variable adds them to `--forcerun` and takes them
+  off the held list. Unknown rule names stop the script.
+
+**Memory on freya (123 GB, no swap), measured in the panel-v1.4 build.** The cohort QC
+plots `plot_chromosome_density` / `plot_size_distribution` hold 30-46 GB each on the two
+large ONT cohorts; three at once exhausted memory. Sniffles2 population mode over 1,560
+`.snf` files holds about 11-13 GB per worker: it was OOM-killed at 16 and at 10 threads and
+finished at 6 threads (the panel-v1.0 setting) in 4,084 s when run alone. Run these jobs one
+at a time (`calibration/panel_v14/build_v14.sh` stages `plots` and `sniffles`) and keep a
+memory watchdog. The Snakemake main process also stalled once for 25 min in a CIFS
+`wait_for_response`; it was killed and the run continued with `--resume`.
 
 Tests: `tests/unit/test_rebuild_tooling.py` (sheets directory, forced rules un-held,
 unknown rule), `tests/unit/test_select_panel_members.py`.

@@ -1,0 +1,4 @@
+cohort	sample_id	platform	change	locus	class	score_v13	tier_v13	score_v14	tier_v14	status_v13	status_v14	why
+1kGP_LRSC_ONT_CHM13	HG04019	R10	gained	chr17:68745244-68746244	Nested_SV	0.05	Tier3	1.05	Tier1_high_priority	public	shared_junctions	panel status public -> shared_junctions; carriers 1 -> 0; points panel_privacy +1.00
+1kGP_ONT_1019_CHM13	NA19747	ONT_1kGP_1019	gained	chrX:66761289-66761293	BND_cluster	0.00	Tier3	1.00	Tier1_high_priority	shared_junctions	shared_junctions	points panel_privacy +1.00
+1kGP_PacBio_CHM13	HG01579	PacBio	gained	chr11:1467459-1516071	Chromothripsis_like	0.82	Tier2	1.12	Tier1_high_priority	public	shared_junctions	panel status public -> shared_junctions; carriers 1 -> 0; points ct_cn_oscillation +0.30

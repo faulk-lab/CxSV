@@ -1,0 +1,9 @@
+release	stratum	libraries	in_pon	chrX_ref_male	chrX_ref_female	sex_call_ambiguous	sexchrom_public_no
+panel-v1.3	ONT_1kGP_1019	1017	1013	498	503	12	2
+panel-v1.4	ONT_1kGP_1019	987	987	486	489	12	0
+panel-v1.3	ONT_LRSC_R10	247	235	137	95	3	1
+panel-v1.4	ONT_LRSC_R10	229	229	133	93	3	0
+panel-v1.3	ONT_LRSC_R9	220	212	79	132	1	1
+panel-v1.4	ONT_LRSC_R9	211	211	78	132	1	0
+panel-v1.3	PacBio_HiFi	135	135	70	63	2	0
+panel-v1.4	PacBio_HiFi	133	133	69	62	2	0

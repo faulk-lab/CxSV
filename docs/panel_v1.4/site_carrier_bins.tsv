@@ -1,0 +1,17 @@
+release	carrier_individuals	sites
+panel-v1.3	1	656926
+panel-v1.3	2	139064
+panel-v1.3	3-4	123075
+panel-v1.3	5-9	121136
+panel-v1.3	10-49	153957
+panel-v1.3	50-99	35426
+panel-v1.3	100-499	51470
+panel-v1.3	>=500	23808
+panel-v1.4	1	480952
+panel-v1.4	2	130177
+panel-v1.4	3-4	119949
+panel-v1.4	5-9	118284
+panel-v1.4	10-49	150215
+panel-v1.4	50-99	34689
+panel-v1.4	100-499	50840
+panel-v1.4	>=500	23267
