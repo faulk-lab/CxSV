@@ -285,3 +285,40 @@ python calibration/panel_v14/compare_panels_v14.py \
     --status /mnt/sargasso1/CxSV/build/panel-v1.4/config/library_status.tsv \
     --out /mnt/sargasso1/CxSV/calibration/panel_v14/compare
 ```
+
+## 8. Bundle and offline validation (not deployed)
+
+| | |
+|---|---|
+| bundle | **`cxsv-bundle-20261214-39988f364cd3`**, `/mnt/sargasso1/CxSV/bundles/` (untagged) |
+| built from | main `39988f3` (`scripts/make_bundle.sh bundle --commit 39988f3… --release build/panel-v1.4/results/panel/release`; 518 s) |
+| image | `cxsv-pipeline:ddfe0617e229` reused (image key = Dockerfile + conda lock + pip lock, unchanged since panel-v1.3), SIF `b1aed2bb…` |
+| panel release | `cxsv-panel-20261213-aa64baf08272` (manifest `6f3558f6…`), lit-v1.0 |
+| files / size | 2,332 files in MANIFEST.sha256, 10,480,512,878 bytes; `run_cxsv.sh verify-bundle`: all verified |
+| MANIFEST.sha256 sha256 | `7f581f9db87bac97373f9eeaf3df10a9ebe380f25da8b50154c4f979a47f2c24` |
+
+`CORES=16 STANDIN_RUN=standin_HG01868 bash tests/lab/validate_bundle.sh BUNDLE WORKDIR STANDIN_DIR`
+on freya (stand-in HG01868 copied to freya scratch, sha256 checked; 9,630 s, run alongside the
+healthy calibration): **failures 0**, every check PASS. Records:
+`/mnt/sargasso1/CxSV/build/panel-v1.4/validation/` (`validation.log`, `standin.tsv`, HG01868
+scores, quarantine table and clinician report, `bundle.json`, `bundle.env`, MD5SUMS.txt).
+
+| check | result |
+|---|---|
+| 1 bundle integrity | PASS (36 s) |
+| 2 release integrity | PASS |
+| 3 network off (Singularity, Docker, both controls) | PASS |
+| 4 offline Singularity run | PASS (3,915 s) |
+| 5 offline Docker run | PASS (2,634 s) |
+| 6 run outside the bundle (repo + conda) | PASS (2,602 s) |
+| 7 records identical (4 vs 6, 5 vs 6) | PASS: 87 files, 79 identical, 4 after path normalization, 4 run-record, 0 unexpected |
+| 8 tampered release refused (byte, extra file) | PASS |
+| 9 literature set shipped (lit-v1.0) | PASS |
+| 10 locus ids well-formed; quarantine table | PASS (2,155 ids, 0 malformed; 0 quarantined) |
+
+**HG01868 on panel-v1.4: 0 Tier 1, 4 Tier 2, 26 Tier 3, 1,047 Benign_likely**, the same tier
+counts as on panel-v1.3 (bundle 9a10f01e67a7). The release check record shows fingerprint
+`aa64baf08272` for run and panel (compatible).
+
+Patients stay on `cxsv-bundle-20261113-718df799a826` (rollback 84d380e08cc4). Tagging
+panel-v1.4, finalizing the release and switching patients are PI decisions.
