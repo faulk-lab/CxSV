@@ -4,7 +4,10 @@ import os
 import subprocess
 import sys
 
-import pandas as pd
+import pytest
+
+# the CI unit-test job installs only pytest/pyyaml/numpy; the lab env has pandas
+pd = pytest.importorskip("pandas")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPT = os.path.join(HERE, "..", "lab", "compare_patient_tiers.py")
