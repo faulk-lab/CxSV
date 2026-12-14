@@ -1,9 +1,9 @@
 # panel-v1.4: one genome per individual, library-QC-flagged genomes removed
 
-Status: membership defined and build tooling added (this file, sections 1-4). The build
-record, the comparison with panel-v1.3 and the healthy calibration follow in sections 5-8
-once the release is built. **Not tagged, not finalized, no deployment switch**: the PI
-approves tags and patient switches. Patients stay on `cxsv-bundle-20261113-718df799a826`
+Status (2026-12-14): release `cxsv-panel-20261213-aa64baf08272` built and VERIFIED
+(section 5), compared with panel-v1.3 (section 6), healthy calibration 0.1705 Tier 1 per
+genome (section 7), bundle `cxsv-bundle-20261214-39988f364cd3` (section 8). **Not tagged,
+not finalized, no deployment switch**: the PI approves tags and patient switches. Patients stay on `cxsv-bundle-20261113-718df799a826`
 (panel-v1.3).
 
 PI decision 2026-12-13 (comments on manuscript draft 0.5): rebuild the background panel
@@ -140,7 +140,148 @@ them off the held list:
 - `panel_callability_masks`: the release `callability/` directory and `samples.tsv`;
 - `panel_sniffles_population`: Sniffles2 population mode over the members' `.snf` files;
 - `cohort_population_vcf`, `cohort_consensus_vcf`: the cohort SURVIVOR merges (QC
-  description only).
+  description only);
+- `plot_breakpoint_resolution`: a cohort QC plot over the held per-sample caller VCFs.
 
 Their downstream rules follow. The non-member sample directories of panel-v1.3 are not
 linked into the new tree (`link_upstream.py --exclude`).
+
+## 5. Release build (2026-12-13/14, freya)
+
+| | |
+|---|---|
+| build root | `/mnt/sargasso1/CxSV/build/panel-v1.4` (panel-v1.3 untouched) |
+| source | main `39988f364cd3bd4e29ba56511e021aeb23a660f8` (PR #66; git archive, `code/COMMIT`; release.json `source.dirty` false) |
+| release | **`cxsv-panel-20261213-aa64baf08272`**, `results/panel/release`, **VERIFIED**: 1,581 files, 2,343,759,149 bytes |
+| release_manifest.tsv sha256 | `6f3558f60f2153ecf64c22781a2d099b4c025ef400680307a42b7ed29aebff7f` |
+| calling fingerprint | `aa64baf08272fc45a730a54ac19e706cf804abbe8d884199e5d97dc0dac60533` = panel-v1.3 (code digest `fa204bc02219…`) |
+| image | `cxsv-pipeline:ba820f7b2bd3`, SIF `9f4e049fe5c5…` (the panel-v1.3 build image, `bundles/_images/img-ba820f7b2bd3`) |
+| reused (hard links) | 55,000 files (1,120.9 GB) from panel-v1.3; `link_upstream.py --verify`: 0 changed |
+| depth | copied from `build/cn_depth_v1` and sha256-checked (`cn_depth.sh` precomputed mode; no alignment was read) |
+| guards | tree snapshots of panel-v1.3 (sha256 of its release) and `cn_depth_v1` before and after: **0 differences** |
+| status | **not tagged, not finalized**; no deployment change |
+
+Generating code: [`calibration/panel_v14/build_v14.sh`](../../calibration/panel_v14/build_v14.sh)
+(stages `prep`, `plan`, `link`, `dry`, `run`, `resume`, `plots`, `sniffles`); every command
+is in `provenance/rebuild_commands.log`, timings in `provenance/rebuild_timing.txt`, memory
+events in `provenance/memory_watchdog.log`, checkpoint in `provenance/STATUS.md`.
+
+Run history. The first prep/plan used the PR head a33164a and was redone from the merge
+commit (identical tree; superseded files in `provenance/superseded_prep_a33164a/`). The dry
+run planned 17,209 jobs. Run 1: three cohort-plot R jobs reached about 107 GB together and
+were killed by hand; then the Snakemake process hung 25 min in a CIFS wait and was killed at
+step 1,620. The nine cohort plots were then made one at a time (`plots` stage), and
+`--resume` ran the other per-sample and aggregate jobs, except Sniffles2 population mode,
+which was killed when MemAvailable fell to 2 GB. Alone it was OOM-killed at 10 threads and
+finished at 6 threads (4,084 s, the panel-v1.0 setting). The final `--resume` (2,510 s) built
+and verified the release.
+
+## 6. panel-v1.3 vs panel-v1.4
+
+Generating code: [`calibration/panel_v14/compare_panels_v14.py`](../../calibration/panel_v14/compare_panels_v14.py)
+(full table [`panel_deltas.md`](panel_deltas.md); also `pon_strata.tsv`,
+`site_carrier_bins.tsv`, `af_shift_hist.tsv`).
+
+| | panel-v1.3 | panel-v1.4 | delta |
+|---|---:|---:|---:|
+| libraries / individuals | 1,619 / 1,582 | 1,560 / 1,560 | −59 / −22 |
+| individuals with > 1 library | 35 | 0 | −35 |
+| per-genome CxSV calls | 1,733,865 | 1,661,579 | −72,286 |
+| junction sites | 1,304,862 | 1,108,373 | −196,489 |
+| sites seen in one individual | 656,926 (50.3%) | 480,952 (43.4%) | −175,974 |
+| sites with ≥ 10 carrier individuals | 264,661 | 259,011 | −5,650 |
+| v1.3 sites carried only by removed genomes | 170,246 | – | expected loss |
+| matched sites (same key) with carriers = v1.3 carriers among members | 904,933 of 964,301 | | fewer 56,195, more 3,173 |
+| matched sites: abs(AF shift) > 0.001 / > 0.01; max | | 27,455 / 379; 0.204 | |
+| matched sites crossing AF 1% (up / down); 5% | | 52 / 1,426; 128 / 254 | |
+| panel CxSV loci (merged intervals) | 11,899 | 10,099 | −1,800 |
+| CN PoN members (1019 / R10 / R9 / PacBio) | 1,013 / 235 / 212 / 135 | 987 / 229 / 211 / 133 | −26 / −6 / −1 / −2 |
+| libraries excluded from chrX/chrY public counting (sex-discordant) | 4 | 0 | −4 |
+| panel CN segments | 37,562 | 35,385 | −2,177 (members: 35,299 on v1.3) |
+| Sniffles2 population sites | 1,019,647 | 998,618 | −21,029 |
+| release files | 1,640 | 1,581 | −59 (masks) |
+
+Sites are re-clustered in panel-v1.4, so 170,315 v1.3 sites that still have member carriers
+moved to a new key and 144,072 v1.4 keys are new. "Fewer carriers than expected" at a
+matched site means a removed duplicate library had contributed the carrier's junction there
+(the selected library lacks it) or re-clustering split the site.
+
+**Panel status of the members' own loci (LOFO), v1.3 → v1.4** (1,661,569 / 1,661,447 loci;
+`status_transitions.tsv`): 1,655,323 keep their status; public → shared_junctions 5,074,
+public → private 18, shared_junctions → public 952, shared_junctions → private 37,
+private → private 2,956; 165 locus ids exist only in v1.3 and 43 only in v1.4 (the per-sample
+discovery was re-run against the new copy-number PoN, so copy-number-linked loci can change). Of the loci that are Tier 1 in either release, 2 moved
+public → shared_junctions; all other Tier 1 loci kept their status.
+
+## 7. Healthy calibration on panel-v1.4 (each genome scored with its own family left out)
+
+Same procedure as panel-v1.3: `calibration/oversized_clusters/panel_rates.sh` (locus
+callability, LOFO panel statuses, depth/catalogue inputs, library QC, deployed scorer with
+the population ceiling, conservative mode and the depth-noise gate), driven by
+[`calibration/panel_v14/lofo_v14.sh`](../../calibration/panel_v14/lofo_v14.sh) on freya
+(12 parallel, 4,293 s), with `LOCUS_CALLABILITY_EXTRA=--skip-individuals-without-mask`
+(the item-10 families table still lists the 22 removed individuals, who have no panel-v1.4
+mask). Depth rows of unchanged loci were reused from the panel-v1.3 run; per-genome
+library-QC tables were copied from the panel-v1.2 pass (conservative mode demoted no locus). Scorer: main
+39988f3 (the panel-v1.3 numbers were scored at 1c9c80d, before the non-reference-contig
+quarantine; none of the v1.3 Tier 1 loci touches a non-reference contig). Outputs:
+`/mnt/sargasso1/CxSV/calibration/panel_v14/lofo/persample/*/*/scores_LOFO.tsv`.
+
+Table: [`calibration_v13_v14.md`](calibration_v13_v14.md), made by
+[`calibration/panel_v14/lofo_collect_v14.py`](../../calibration/panel_v14/lofo_collect_v14.py)
+(per genome `lofo_v14_per_genome.tsv`, strata `lofo_v14_strata.tsv`, Tier 1 loci
+`lofo_v14_tier1_loci.tsv`, changes `lofo_v14_tier1_changes.tsv`). The middle column scores the
+same 1,560 genomes against panel-v1.3; it separates the effect of removing the flagged and
+duplicate genomes from the genomes scored (composition) from the effect of the smaller
+background (panel). The collector reproduces every panel-v1.3 number of manuscript draft 0.5
+exactly from the same score files.
+
+| quantity | v1.3 (1,619; draft 0.5) | v1.3, members only | **v1.4 (1,560)** |
+|---|---|---|---|
+| Tier 1 loci per genome | 0.2075 | 0.1686 | **0.1705** |
+| genomes with no Tier 1 | 1,376 (85.0%) | 1,332 (85.4%) | 1,331 (85.3%) |
+| Tier 1 loci (private / shared / public) | 336 (157 / 179 / 0) | 263 (126 / 137 / 0) | 266 (126 / 140 / 0) |
+| platform: ONT 1kGP / LRSC R10 / LRSC R9 / PacBio | 0.2124 / 0.2551 / 0.1682 / 0.1481 | 0.1631 / 0.2096 / 0.1659 / 0.1429 | 0.1641 / 0.2140 / 0.1659 / 0.1504 |
+| platform range | 0.148–0.255 | 0.143–0.210 | 0.150–0.214 |
+| sex call male / female (ambiguous) | 0.2327 / 0.1811 (0.2778, n 18) | 0.1789 / 0.1559 (0.2778) | 0.1828 / 0.1559 (0.2778) |
+| coverage <5 / 5–10 / 10–20 / 20–30 / ≥30x | 0.0435 / 0.0909 / 0.1508 / 0.2877 / 0.2436 | 0.0476 / 0.0952 / 0.1380 / 0.1951 / 0.1983 | 0.0476 / 0.0952 / 0.1380 / 0.1986 / 0.2017 |
+| library-QC PASS genomes | 0.1687 (n 1,595) | 0.1686 (n 1,560) | 0.1705 (n 1,560) |
+| library-QC FLAG genomes | 2.7917 (n 24; 112 demoted, 67 kept) | N/A | N/A (none in the panel) |
+| chrX Tier 1 per genome | 0.0185 | 0.0135 | 0.0141 |
+| copy-number-track Tier 1 loci | 31 (gain 14, DUP-TRP 8, loss 5, nested 4) | 23 (11, 7, 3, 2) | 23 (11, 7, 3, 2) |
+| depth-noise gate: libraries flagged; loci demoted | 32 (ONT 1kGP 22, PacBio 10); 0 | 31 (21, 10); 0 | 31 (21, 10); 0 |
+| LRSC R10: Tier 2 per genome; genomes with any Tier 1 | 4.5830; 19.0% | 3.7162; 19.2% | 3.7205; 19.2% |
+
+Reading. Almost all of the drop from 0.2075 to 0.1705 is composition: the 24 flagged
+libraries carried 67 of the 336 Tier 1 loci and the duplicate libraries another 6. On the same
+1,560 genomes, the smaller background raises the rate by 0.0019 (263 → 266 Tier 1): no Tier 1
+locus was lost and 3 were gained, each because the only other panel carrier of a junction
+was a removed genome (HG04019 chr17 Nested_SV and HG01579 chr11 Chromothripsis_like,
+public → shared_junctions; NA19747 chrX BND_cluster, privacy points +1.00 with status
+unchanged). The HG01579 locus (chr11:1,467,459-1,516,071) lies in the *BRSK2* region that was
+capped at Tier 2 as public in test genome BOC_2057; re-scoring the test genomes on panel-v1.4
+should check that locus. No public locus reaches Tier 1; the one public locus with Tier 1
+points is still capped. The depth-noise thresholds (`config/scoring.yaml`, derived from the
+1,619 panel-v1.3 libraries) were not re-derived; the members' sigma, recomputed against the
+panel-v1.4 PoN, flag 31 libraries (ONT 1kGP 21, PacBio 10), the same count the members had on panel-v1.3.
+
+Commands (freya):
+
+```bash
+LOCUS_CALLABILITY_EXTRA=--skip-individuals-without-mask bash calibration/panel_v14/lofo_v14.sh 12
+conda activate cxsv-population
+python calibration/panel_v14/lofo_collect_v14.py \
+    --v13 /mnt/sargasso1/CxSV/calibration/panel_v13/lofo/persample \
+    --v14 /mnt/sargasso1/CxSV/calibration/panel_v14/lofo/persample \
+    --v13-per-genome /mnt/sargasso1/CxSV/calibration/panel_v13/deliverables/lofo_v13_per_genome.tsv \
+    --status /mnt/sargasso1/CxSV/build/panel-v1.4/config/library_status.tsv \
+    --v14-pon-members /mnt/sargasso1/CxSV/build/panel-v1.4/results/panel/release/cn/pon/pon_members.tsv \
+    --v14-samples /mnt/sargasso1/CxSV/build/panel-v1.4/results/panel/samples \
+    --scoring /mnt/sargasso1/CxSV/build/panel-v1.4/code/config/scoring.yaml \
+    --out /mnt/sargasso1/CxSV/calibration/panel_v14/collect
+python calibration/panel_v14/compare_panels_v14.py \
+    --v13 /mnt/sargasso1/CxSV/build/panel-v1.3/results/panel/release \
+    --v14 /mnt/sargasso1/CxSV/build/panel-v1.4/results/panel/release \
+    --status /mnt/sargasso1/CxSV/build/panel-v1.4/config/library_status.tsv \
+    --out /mnt/sargasso1/CxSV/calibration/panel_v14/compare
+```
