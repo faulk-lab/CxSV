@@ -693,7 +693,8 @@ the host's own copy-number candidates, and only if `individual_id` is not set to
 ## 6h. Gene dosage across a copy-number step (PI decision 2026-12-14)
 
 *Finding.* The HG00318 positive control on panel-v1.4 (bundle 39988f3) scored event L01, the
-*PLP1* duplication-triplication on chrX, 0.72 (Tier 2) instead of 1.53 (Tier 1). At 52x the
+*PLP1* duplication-triplication on chrX, 0.72 (Tier 2); the earlier BOC_3559-host control on
+panel-v1.3 had scored it 1.53 (Tier 1). With this fix it scores 1.72 (Tier 1). At 52x the
 copy-number track split the gain into adjacent 3- and 4-copy segments, and the step
 (chrX:102,226,000) lies inside *PLP1* (chrX:102,223,462-102,239,585). The gene rule needed a
 gene to lie wholly inside **one** gained segment, so *PLP1* was neither gained nor broken and
