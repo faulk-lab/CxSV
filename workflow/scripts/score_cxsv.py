@@ -277,6 +277,10 @@ def main():
                 out.append(p)
         return out
 
+    def gene_pts(g, mode):
+        d = dosage.get(g, {})
+        return sc.gene_points(mode, d.get("hi"), d.get("ts"), constraint.get(g), W["gene_dosage"])[0]
+
     loci = []
     for row in status:
         L = f"{row['Chr']}:{row['Start']}-{row['End']}"
@@ -304,18 +308,12 @@ def main():
         segs = sc.cn_segments(depth.get(L, []), sex, par, P["copy_number"])
         gains = [(c, s, e) for c, s, e, cn, st, pl, ch in (segs or []) if ch and st > pl]
         losses = [(c, s, e) for c, s, e, cn, st, pl, ch in (segs or []) if ch and st < pl]
-        # affected genes: wholly lost / gained (depth), else broken by a breakend
-        affected = {}
-        for mode, ivs in (("lost", losses), ("gained", gains)):
-            for c, s, e in ivs:
-                for gs, ge, g in genes.overlapping(c, s, e):
-                    if gs >= s - P["copy_number"]["margin_bp"] and ge <= e + P["copy_number"]["margin_bp"]:
-                        affected.setdefault(g, mode)
-        for c, p in bk:
-            for gs, ge, g in genes.overlapping(c, p - 1, p):
-                affected.setdefault(g, "broken")
-        # curated ClinGen regions (item 9): runs of lost / gained segments, same depth calls
+        # affected genes: wholly inside a run of lost / gained segments (depth), else broken
+        # by a breakend. Runs merge adjacent same-direction segments exactly as region dosage
+        # does, so a copy-number step inside one gain (3 -> 4 copies) does not hide a gene.
         margin = int(P["copy_number"]["margin_bp"])
+        affected = sc.affected_genes(genes, losses, gains, bk, margin, gene_pts)
+        # curated ClinGen regions (item 9): runs of lost / gained segments, same depth calls
         reg_hits = [h for mode, ivs in (("lost", losses), ("gained", gains))
                     for h in sc.region_hits(region_index, regions, sc.merge_runs(ivs, 2 * margin), mode, margin)]
         # exons: in the rearranged interval of each chromosome, or hit by a breakend
