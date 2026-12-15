@@ -1,0 +1,11 @@
+tree	/mnt/sargasso1/CxSV/bundles/cxsv-bundle-20261214-1d7222b69ccd/repo
+files	31
+digest	b4bf0fa32daa	b4bf0fa32daa9e5278a65804ca7301a7e0c882b7efb3c19151c1f1a1952b2010
+compare_tree	/mnt/sargasso1/CxSV/bundles/cxsv-bundle-20261215-cbe4ac1ec748/repo
+compare_digest	a74b4c1de310	a74b4c1de310bbba47e21904c2b947fb4562d081c82883169c86b399091ec520
+identical	False
+differs	workflow/scripts/score_cxsv.py
+734c734
+<     L.append(f"# CxSV score report: {a.sample}\n")
+---
+>     L.append(f"# Skein score report: {a.sample}\n")

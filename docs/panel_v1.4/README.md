@@ -421,3 +421,13 @@ Bundles on the NAS (none deleted; deletion needs PI approval):
 | cxsv-bundle-20261214-1d7222b69ccd | superseded: validated untagged panel-v1.4 bundle (gene-dosage fix) | 10,481,901,457 |
 | cxsv-bundle-20261212-9a10f01e67a7 | superseded: report-only panel-v1.3 bundle, never deployed (ROADMAP item 20) | 10,601,783,819 |
 | cxsv-bundle-20261109-84d380e08cc4 | superseded: former rollback (tag panel-v1.2) | 10,577,419,887 |
+
+## 10. Literature test A on panel-v1.4 (2026-12-15)
+
+Re-run with the PI's approval through bundle `cxsv-bundle-20261214-1d7222b69ccd` (results, attribution and per-event
+explanations: [docs/literature_v14](../literature_v14/README.md)). Junction track 8/63 called, 7 Tier 1 (unchanged);
+both tracks 39/63, 35 Tier 1 (v1.3: 40, 34); DUP-TRP/INV-DUP 26/26, 24 Tier 1 (v1.3: 23). The simulation grid was not
+re-run.
+The scoring and classification code of this bundle is identical to that of the tagged patient bundle
+`cxsv-bundle-20261215-cbe4ac1ec748` (section 9; digest b4bf0fa32daa vs a74b4c1de310, differing only in the
+score-report title line), so these results hold for the tagged bundle.
