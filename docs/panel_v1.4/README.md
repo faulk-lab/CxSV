@@ -2,7 +2,8 @@
 
 Status (2026-12-14): release `cxsv-panel-20261213-aa64baf08272` built and VERIFIED
 (section 5), compared with panel-v1.3 (section 6), healthy calibration 0.1705 Tier 1 per
-genome (section 7), bundle `cxsv-bundle-20261214-39988f364cd3` (section 8). **Not tagged,
+genome (section 7), first bundle `cxsv-bundle-20261214-39988f364cd3` (section 8; superseded by
+`cxsv-bundle-20261214-1d7222b69ccd` and deleted 2026-12-15). **Not tagged,
 not finalized, no deployment switch**: the PI approves tags and patient switches. Patients stay on `cxsv-bundle-20261113-718df799a826`
 (panel-v1.3).
 
@@ -286,11 +287,16 @@ python calibration/panel_v14/compare_panels_v14.py \
     --out /mnt/sargasso1/CxSV/calibration/panel_v14/compare
 ```
 
-## 8. Bundle and offline validation (not deployed)
+## 8. Bundle and offline validation (not deployed; bundle deleted)
+
+> **Deleted 2026-12-15.** This bundle was superseded by `cxsv-bundle-20261214-1d7222b69ccd` (main 1d7222b,
+> gene-dosage run fix, PR #69; validated 20/20) and deleted with PI approval. Its provenance (README,
+> MANIFEST.sha256, bundle.env, bundle.json, size) is in `/mnt/sargasso1/CxSV/build/panel-v1.4/provenance/deleted_bundle_20261214-39988f364cd3/`;
+> its validation records stay in `/mnt/sargasso1/CxSV/build/panel-v1.4/validation/`. The table below is the record.
 
 | | |
 |---|---|
-| bundle | **`cxsv-bundle-20261214-39988f364cd3`**, `/mnt/sargasso1/CxSV/bundles/` (untagged) |
+| bundle | `cxsv-bundle-20261214-39988f364cd3` (untagged; **deleted 2026-12-15**, provenance in `build/panel-v1.4/provenance/deleted_bundle_20261214-39988f364cd3/`) |
 | built from | main `39988f3` (`scripts/make_bundle.sh bundle --commit 39988f3… --release build/panel-v1.4/results/panel/release`; 518 s) |
 | image | `cxsv-pipeline:ddfe0617e229` reused (image key = Dockerfile + conda lock + pip lock, unchanged since panel-v1.3), SIF `b1aed2bb…` |
 | panel release | `cxsv-panel-20261213-aa64baf08272` (manifest `6f3558f6…`), lit-v1.0 |

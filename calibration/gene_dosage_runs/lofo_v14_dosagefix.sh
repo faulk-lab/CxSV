@@ -26,6 +26,8 @@ NEWB=/mnt/sargasso1/CxSV/build/panel-v1.4
 V14_CAL=${V14_CAL:-/mnt/sargasso1/CxSV/calibration/panel_v14/lofo}
 V14_LIBQC=${V14_LIBQC:-/mnt/sargasso1/CxSV/calibration/panel_v14/libqc}
 export CODE=${FIXED_CODE:-/mnt/sargasso1/CxSV/bundles/cxsv-bundle-20261214-1d7222b69ccd/repo}
+# The old bundle was deleted on 2026-12-15 (provenance /mnt/sargasso1/CxSV/build/panel-v1.4/provenance/deleted_bundle_20261214-39988f364cd3/);
+# to repeat the control run, set OLD_CODE to a git archive of 39988f3.
 OLD_CODE=${OLD_CODE:-/mnt/sargasso1/CxSV/bundles/cxsv-bundle-20261214-39988f364cd3/repo}
 export SIF=${SIF:-/mnt/sargasso1/CxSV/bundles/_images/img-ba820f7b2bd3/cxsv-pipeline.sif}
 export REUSE_CAL=$V14_CAL

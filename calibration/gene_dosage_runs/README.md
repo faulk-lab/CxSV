@@ -17,6 +17,10 @@ python3 calibration/gene_dosage_runs/rescore_standalone.py \
   BOC_1882=<test_genomes_v14_20261214>/BOC_1882:<...>/BOC_1882/run_cxsv.rescore.log  ...
 ```
 
+The bundle used above, `cxsv-bundle-20261214-39988f364cd3`, was deleted on 2026-12-15 (superseded by
+`cxsv-bundle-20261214-1d7222b69ccd`); its provenance is in
+`/mnt/sargasso1/CxSV/build/panel-v1.4/provenance/deleted_bundle_20261214-39988f364cd3/`.
+
 Runs: the HG00318 positive control full genome and the nine test genomes on panel-v1.4
 (`/mnt/sargasso1/CxSV/patient_test_runs/{pos_control_HG00318_v14_20261214,test_genomes_v14_20261214}`).
 The old scorer reproduced all ten saved score tables.

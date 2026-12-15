@@ -29,8 +29,9 @@ runs, bundles and records stay valid.
 |---|---|
 | deployed patient bundle | `cxsv-bundle-20261113-718df799a826` (tag `panel-v1.3`; panel-v1.3 release, 1,619 genomes of 1,582 individuals); rollback `cxsv-bundle-20261109-84d380e08cc4` |
 | candidate background panel | **panel-v1.4** `cxsv-panel-20261213-aa64baf08272`: one genome per individual (highest depth) and library-QC-flagged genomes removed, **1,560 genomes of 1,560 individuals** (987 ONT 1kGP, 229 ONT LRSC R10.4.1, 211 ONT LRSC R9.4.1, 133 PacBio HiFi); same calling fingerprint as panel-v1.3; untagged ([docs/panel_v1.4/README.md](docs/panel_v1.4/README.md)) |
-| validated candidate bundle | `cxsv-bundle-20261214-1d7222b69ccd` (main 1d7222b, panel-v1.4, gene dosage over copy-number runs); `validate_bundle.sh` 20/20; untagged, not deployed |
+| validated candidate bundle | `cxsv-bundle-20261214-1d7222b69ccd` (main 1d7222b, panel-v1.4, gene dosage over copy-number runs); `validate_bundle.sh` 20/20; untagged, not deployed. The first panel-v1.4 bundle `cxsv-bundle-20261214-39988f364cd3` was superseded and deleted on 2026-12-15 ([docs/RELEASE_AND_BUNDLE.md](docs/RELEASE_AND_BUNDLE.md)) |
 | healthy calibration (panel-v1.4, leave-one-family-out) | 0.1705 Tier 1 loci per genome; 85.3% of genomes have none |
+| archived data (lab NAS, not public; available on request) | `/mnt/sargasso1/CxSV/deposits/CxSV_background-panel-v1.4_cxsv-panel-20261213-aa64baf08272/` and `/mnt/sargasso1/CxSV/deposits/CxSV_positive-control_HG00318_simulated-events_E01-E13_L01-L04/` (README, MD5SUMS, data/); raw reads of the nine test genomes are not deposited |
 | positive control | public 1kGP host HG00318 with 13 planted events + 4 literature add-ons ([docs/POSITIVE_CONTROL.md](docs/POSITIVE_CONTROL.md)): 12 of 13 designed high-priority events at Tier 1, 0 off-target Tier 1, 87/87 junctions exact |
 
 Switching patients to the panel-v1.4 bundle, and tagging it, are PI decisions

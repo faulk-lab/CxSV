@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Commands run for test_genomes_v14_20261214 (2026-12-14). Record, not a pipeline.
+# NOTE: this bundle was deleted on 2026-12-15 (superseded by cxsv-bundle-20261214-1d7222b69ccd);
+# provenance in /mnt/sargasso1/CxSV/build/panel-v1.4/provenance/deleted_bundle_20261214-39988f364cd3/. Re-run with B set to the current bundle.
 B=/mnt/sargasso1/CxSV/bundles/cxsv-bundle-20261214-39988f364cd3
 TG=/mnt/sargasso1/CxSV/patient_test_runs/test_genomes_v14_20261214
 
