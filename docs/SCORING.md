@@ -734,6 +734,13 @@ genomes relabel a gene from broken to lost (a breakend at a CN step inside a los
 in any feature's points, and three genomes are byte-identical. Per-locus table:
 `calibration/gene_dosage_runs/README.md`.
 
+*Through the fixed bundle* (`cxsv-bundle-20261214-1d7222b69ccd`, validated 20/20; record
+`patient_test_runs/dosage_fix_v14_20261215`). The full HG00318 control changes only L01
+(1.72, Tier 1; 12 of 13 designed-top events at Tier 1, 0 off-target Tier 1). The ten-slice
+regression and the nine test genomes keep every tier. The healthy LOFO is unchanged (0.1705
+Tier 1 per genome, 0 tier changes, no new false positives). Details:
+`calibration/gene_dosage_runs/README.md`.
+
 `score_cxsv.py`, `cxsv_scoring.py` and `config/scoring.yaml` are outside `CALLING_CODE`. The
 calling fingerprint stays aa64baf08272 (panel-v1.4), so the change needs re-scoring only.
 

@@ -42,3 +42,24 @@ A first version of the rule let a gained run take precedence over *broken*. That
 one BOC_3559 locus (chr19:56960017-57041206) 0.15 points: *CACNG7* went from broken (HI) to
 gained (TS 0). The rule was revised so that a gene both disrupted and inside a gained run keeps
 the larger of its HI-broken and TS-gained points.
+
+## Through the fixed bundle (2026-12-15)
+
+After PR #69 merged (main 1d7222b), bundle `cxsv-bundle-20261214-1d7222b69ccd` was built
+(MANIFEST.sha256 sha256 `57dd9b11669a…`) and validated: `validate_bundle.sh` gave 20 PASS and
+0 FAIL, and HG01868 stayed at 0 / 4 / 26 / 1,047, as on the unfixed bundle. Everything scored on
+panel-v1.4 was then re-scored through that bundle. Record:
+`/mnt/sargasso1/CxSV/patient_test_runs/dosage_fix_v14_20261215/` (README, commands, MD5SUMS).
+
+| run | result vs unfixed panel-v1.4 |
+|---|---|
+| HG00318 control, whole genome (full re-run; calling byte-identical) | only L01 changes: 0.72 Tier 2 to **1.72 Tier 1**. 17 / 11 / 25 / 1,181 loci, 0 off-target Tier 1, designed-top events at Tier 1 12 of 13 (was 11) |
+| ten-slice regression (HG00318) | 13 / 13 PASS, 41 / 41 exact, rerun identical; no locus changes |
+| nine test genomes, downstream only | tier counts identical; 13 loci change gene labels only, the same as the standalone re-score |
+| healthy LOFO, 1,560 genomes | every calibration number unchanged (0.1705 Tier 1 per genome, 85.3% with none, chrX 0.0141, copy-number track 23); 0 tier changes; 1 points change (NA19835 *PUF60* broken to lost, 0.86 to 0.96, stays Tier 2) |
+
+Scripts:
+- `freya_chain.sh`: the control, the regression and BOC_3559, one heavy step at a time.
+- `lofo_v14_dosagefix.sh`: the healthy LOFO, seeded from the v1.4 LOFO's scorer-independent
+  inputs, with an unfixed-code reproduction control (60 / 60 byte-identical).
+- `compare_fix_runs.py` and `lofo_dosage_fix_compare.py`: the unfixed vs fixed tables.
