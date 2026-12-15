@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Clinician-facing CxSV research report of one patient sample (.docx + .pdf; roadmap item 16l).
+"""Clinician-facing Skein research report of one patient sample (.docx + .pdf; roadmap item 16l).
 
 Ported from the accepted test-run generator (make_clinician_reports.py, 2026-11-11) into
 the patient workflow (rule clinician_report, workflow/rules/clinician_report.smk). Every
@@ -425,7 +425,7 @@ def sample_blocks(D, figure=None, recons=None):
     t2 = sorted([r for r in rows if r.get("Tier") == "Tier2"], key=lambda r: -float(r["Total_Score"]))
     counts = {k: sum(1 for r in rows if r.get("Tier") == k) for k in ("Tier3", "Benign_likely")}
     s = D["sample"]
-    B = [("title", f"Complex structural variant (CxSV) research report \u2014 {s}")]
+    B = [("title", f"Skein complex structural variant (CxSV) research report \u2014 {s}")]
     fp, status = D["fp"]
     n_panel = fmt_int(rows[0]["Panel_Individuals"]) if rows else "NA"
     B.append(("kv", [
@@ -861,7 +861,7 @@ def to_pdf(blocks, path, footer):
         canvas.restoreState()
 
     SimpleDocTemplate(path, pagesize=letter, leftMargin=1.6 * cm, rightMargin=1.6 * cm, topMargin=1.3 * cm,
-                      bottomMargin=1.4 * cm, title=strip_tags(blocks[0][1]), author="CxSV pipeline",
+                      bottomMargin=1.4 * cm, title=strip_tags(blocks[0][1]), author="Skein",
                       invariant=1).build(story, onFirstPage=on_page, onLaterPages=on_page)
     return pages[0]
 

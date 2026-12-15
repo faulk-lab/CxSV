@@ -1,6 +1,6 @@
-# CxSV — Long-Read Complex Structural Variant Detection
+# Skein — long-read complex structural variant (CxSV) detection
 
-Detects complex structural variants (CxSVs) in long-read genomes (Oxford
+**Skein** detects complex structural variants (CxSVs) in long-read genomes (Oxford
 Nanopore, PacBio HiFi) with a three-caller ensemble (**Sniffles2**, **cuteSV**,
 **SVIM**). It then separates **public** CxSVs, seen in a background panel of
 presumed-healthy genomes, from **private** ones in a patient: the candidates
@@ -16,6 +16,25 @@ The repository holds two Snakemake workflows that share one calling module:
 
 The patient scorer never needs the background reads, only the panel release,
 so it can run where patient data must stay.
+
+**Name.** The software is called Skein (from 2026-12-13; user-facing name only).
+"CxSV" remains the generic term for a complex structural variant. File names,
+bundle ids (`cxsv-bundle-*`, `cxsv-panel-*`), `run_cxsv.sh`, the Python modules,
+configuration keys and this repository's name keep the `cxsv` prefix, so existing
+runs, bundles and records stay valid.
+
+**Current state (2026-12-15).**
+
+| | |
+|---|---|
+| deployed patient bundle | `cxsv-bundle-20261113-718df799a826` (tag `panel-v1.3`; panel-v1.3 release, 1,619 genomes of 1,582 individuals); rollback `cxsv-bundle-20261109-84d380e08cc4` |
+| candidate background panel | **panel-v1.4** `cxsv-panel-20261213-aa64baf08272`: one genome per individual (highest depth) and library-QC-flagged genomes removed, **1,560 genomes of 1,560 individuals** (987 ONT 1kGP, 229 ONT LRSC R10.4.1, 211 ONT LRSC R9.4.1, 133 PacBio HiFi); same calling fingerprint as panel-v1.3; untagged ([docs/panel_v1.4/README.md](docs/panel_v1.4/README.md)) |
+| validated candidate bundle | `cxsv-bundle-20261214-1d7222b69ccd` (main 1d7222b, panel-v1.4, gene dosage over copy-number runs); `validate_bundle.sh` 20/20; untagged, not deployed |
+| healthy calibration (panel-v1.4, leave-one-family-out) | 0.1705 Tier 1 loci per genome; 85.3% of genomes have none |
+| positive control | public 1kGP host HG00318 with 13 planted events + 4 literature add-ons ([docs/POSITIVE_CONTROL.md](docs/POSITIVE_CONTROL.md)): 12 of 13 designed high-priority events at Tier 1, 0 off-target Tier 1, 87/87 junctions exact |
+
+Switching patients to the panel-v1.4 bundle, and tagging it, are PI decisions
+([docs/RELEASE_AND_BUNDLE.md](docs/RELEASE_AND_BUNDLE.md)).
 
 Planned work is in [`docs/ROADMAP.md`](docs/ROADMAP.md). The code that acquired
 and aligned the lab's background panel is in [`acquisition/`](acquisition/README.md);
@@ -113,7 +132,7 @@ tests/
   unit/                   pytest: sample discovery, fingerprint, panel/patient scripts, config guard,
                           classifier (test_classes), scoring features and scorer (test_scoring)
   synthetic/              seeded artificial genome, panel + patient end to end (runs in CI)
-  positive_control/       generator for the lab positive control: design, haplotypes,
+  positive_control/       generator for the lab positive control (host HG00318): design, haplotypes,
                           read simulation and splicing, scoring, structure figure
   lab/                    regression on the real positive control (lab fleet; too large for CI),
                           offline-bundle validation (validate_bundle.sh, compare_patient_runs.py)
@@ -432,17 +451,22 @@ class concordance before and after.
 | Synthetic end to end | seeded artificial 1.2 Mb genome, 3 panel genomes + 1 patient | CI on every push | `bash tests/synthetic/run_synthetic.sh` |
 | Patient intake | 4 synthetic samples (modBAM, FASTQ, BAMs and a CRAM from another reference naming) | CI on every push | `bash tests/synthetic/check_intake.sh` |
 | Offline bundle | the bundle + a public stand-in patient slice | lab fleet, network off | `bash tests/lab/validate_bundle.sh BUNDLE WORKDIR STANDIN_DIR [RELEASE]` |
-| Positive control | sample 3559 with 12 planted heterozygous events + the E13 public spike-in (also in 3 background genomes) (~105 GB CRAM on the lab NAS) | lab fleet | `bash tests/lab/pos_control_regression.sh [WORKDIR] [N_BACKGROUND]` |
+| Positive control | public 1kGP genome HG00318 with 12 planted heterozygous events + the E13 public spike-in (also in 3 background genomes) and the L01-L04 literature add-ons (CRAM on the lab NAS) | lab fleet | `PC=... POS_CRAM=... PC_INDIVIDUAL=HG00318 bash tests/lab/pos_control_regression.sh [WORKDIR] [N_BACKGROUND]` (whole genome: `tests/lab/pos_control_full_genome.sh` with `PANEL_EXCLUDE=HG00318`) |
 
 The positive control is described in [docs/POSITIVE_CONTROL.md](docs/POSITIVE_CONTROL.md):
 ten complex rearrangements at clinically relevant genes, two simple-SV
 specificity controls and a complex SV that is also planted in 3 background
-genomes and must come out public (E13), each with a breakend-level truth set.
+genomes and must come out public (E13), each with a breakend-level truth set,
+plus four published pathogenic structures (L01-L04) for whole-genome runs.
+Since 2026-12-13 the host is the public 1kGP LRSC R10.4.1 genome HG00318, a
+panel member that is left out of panel matching when the control is scored
+(`panel_exclude_individuals`); the earlier BOC_3559 host is kept as dated
+history. The spliced CRAM stays on the lab NAS (public host reads plus simulated
+reads, so it can be shared); the repository holds the generator, the event
+catalogue and the truth coordinates.
 The synthetic test includes a HOTSPOT DECOY: a different CxSV, carried by two
 panel genomes at the locus of the patient's PRIVATE event, which must stay
-private. Its CRAM (~105 GB)
-stays on the lab NAS; the repository holds the generator, the event catalogue
-and the truth coordinates.
+private.
 
 ![Planted positive-control events](docs/figures/pos_control_events.png)
 
