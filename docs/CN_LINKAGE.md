@@ -445,7 +445,7 @@ chrX/chrY public rule, isolating D2. `--cn-set` passes `cn_segment.py --set` ove
 
 ### 6b. Re-run on panel-v1.4 (2026-12-15)
 
-Literature test A was re-run against panel-v1.4 through bundle `cxsv-bundle-20261214-1d7222b69ccd`, the way the
+Literature test A was re-run against panel-v1.4 through bundle `cxsv-bundle-20261214-1d7222b69ccd` (deleted 2026-12-15 after the run), the way the
 panel-v1.3 run was done ([docs/literature_v14](literature_v14/README.md); scripts in `calibration/literature_v14/`).
 CN track (released rule): 39/63 called, 35 Tier 1 (v1.3: 40, 34); DUP-TRP/INV-DUP 26/26, 24 Tier 1 (v1.3: 23);
 v1.2 chrX/chrY rule 39/35 and DUP-TRP 26/24 (v1.3: 38/32, 24/21); junction track unchanged (8/63, 7 Tier 1). A

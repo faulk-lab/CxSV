@@ -1,7 +1,8 @@
 # Literature test A on panel-v1.4 (2026-12-15)
 
 Re-run of literature test A (lit-v1.0; 63 junction-level events, 26 DUP-TRP/INV-DUP) against panel-v1.4 through the
-validated bundle `cxsv-bundle-20261214-1d7222b69ccd`, done exactly as the panel-v1.3 run
+validated bundle `cxsv-bundle-20261214-1d7222b69ccd` (deleted 2026-12-15 after this run; provenance
+`/mnt/sargasso1/CxSV/build/panel-v1.4/provenance/deleted_bundle_20261214-1d7222b69ccd/`), done exactly as the panel-v1.3 run
 (`calibration/panel_v13/deliverables/literature_v13.sh` on the NAS): the same two drivers (byte-identical), the same
 donors, prototype summary and `--jobs`. Neither driver uses random numbers. Results and explanations:
 [docs/literature_v14/README.md](../../docs/literature_v14/README.md). Lab record (all outputs, logs, MD5SUMS):

@@ -50,6 +50,8 @@ the larger of its HI-broken and TS-gained points.
 ## Through the fixed bundle (2026-12-15)
 
 After PR #69 merged (main 1d7222b), bundle `cxsv-bundle-20261214-1d7222b69ccd` was built
+(deleted 2026-12-15 after the patient switch to the tagged bundle `cxsv-bundle-20261215-cbe4ac1ec748`,
+whose scores are byte-identical; provenance `/mnt/sargasso1/CxSV/build/panel-v1.4/provenance/deleted_bundle_20261214-1d7222b69ccd/`)
 (MANIFEST.sha256 sha256 `57dd9b11669a…`) and validated: `validate_bundle.sh` gave 20 PASS and
 0 FAIL, and HG01868 stayed at 0 / 4 / 26 / 1,047, as on the unfixed bundle. Everything scored on
 panel-v1.4 was then re-scored through that bundle. Record:

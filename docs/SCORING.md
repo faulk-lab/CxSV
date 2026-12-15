@@ -307,7 +307,8 @@ genomes.
 
 > **Current control (since 2026-12-13): host HG00318.** The runs in this subsection used the
 > first host, BOC_3559, and are kept as dated records. Current result (panel-v1.4, fixed bundle
-> `cxsv-bundle-20261214-1d7222b69ccd`, HG00318 left out of panel matching, section 6g): 1,234 loci,
+> `cxsv-bundle-20261214-1d7222b69ccd`, deleted 2026-12-15, scores reproduced byte for byte by the patient
+> bundle `cxsv-bundle-20261215-cbe4ac1ec748`; HG00318 left out of panel matching, section 6g): 1,234 loci,
 > 17 Tier 1 / 11 Tier 2 / 25 Tier 3 / 1,181 Benign_likely, 0 off-target Tier 1, 87/87 junctions
 > exact, 12 of 13 designed high-priority events at Tier 1 (L02 Tier 2, 0.97, through a common host
 > breakend 32 kb away); ten-slice regression 13/13 PASS, 41/41 exact. Details:
@@ -742,7 +743,7 @@ genomes relabel a gene from broken to lost (a breakend at a CN step inside a los
 in any feature's points, and three genomes are byte-identical. Per-locus table:
 `calibration/gene_dosage_runs/README.md`.
 
-*Through the fixed bundle* (`cxsv-bundle-20261214-1d7222b69ccd`, validated 20/20; record
+*Through the fixed bundle* (`cxsv-bundle-20261214-1d7222b69ccd`, validated 20/20, deleted 2026-12-15; record
 `patient_test_runs/dosage_fix_v14_20261215`). The full HG00318 control changes only L01
 (1.72, Tier 1; 12 of 13 designed-top events at Tier 1, 0 off-target Tier 1). The ten-slice
 regression and the nine test genomes keep every tier. The healthy LOFO is unchanged (0.1705

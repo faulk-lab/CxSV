@@ -5,6 +5,11 @@ VERIFIED.** Tagged bundle `cxsv-bundle-20261109-84d380e08cc4`: validated offline
 control L01 Tier 1. **Since 2026-11-09 this is the current patient bundle** (it replaces
 `cxsv-bundle-20261106-169503679a60` + panel-v1.1; section 10).
 
+> **Update 2026-12-15:** superseded for patients on 2026-11-13 by the panel-v1.3 bundle and kept as the
+> rollback until the panel-v1.4 switch; the bundle `cxsv-bundle-20261109-84d380e08cc4` was **deleted
+> 2026-12-15** (PI approval). Its bundle.json, MANIFEST.sha256, bundle.env, README, size and DELETED.txt are in
+> `/mnt/sargasso1/CxSV/build/panel-v1.2-r2/provenance/deleted_bundle_20261109-84d380e08cc4/`. The release itself is unchanged.
+
 git tag: panel-v1.2 (annotated tag 101023e4a4b4 on 84d380e, created 2026-11-09 by the PI)
 
 The release adds roadmap item 15, the copy-number-anchored track for large DUP-TRP/INV-DUP
