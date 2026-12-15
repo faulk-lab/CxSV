@@ -16,15 +16,20 @@ network, from material whose origin can be checked. This document defines:
    adjacent copy-number segments (docs/SCORING.md 6h), reconstruction panels, Skein report titles.
    MANIFEST.sha256 sha256 `036ca8f2…`; `validate_bundle.sh` 20 PASS, 0 FAIL; HG01868 and the
    HG00318 positive control identical in scores to the validated untagged bundle
-   `cxsv-bundle-20261214-1d7222b69ccd`. Record: [panel_v1.4/README.md](panel_v1.4/README.md)
+   `cxsv-bundle-20261214-1d7222b69ccd` (deleted 2026-12-15). Record: [panel_v1.4/README.md](panel_v1.4/README.md)
    section 9. It replaces `cxsv-bundle-20261113-718df799a826` (tag `panel-v1.3`, release
    `cxsv-panel-20261111-aa64baf08272`; record [panel_v1.3/README.md](panel_v1.3/README.md) section 6),
-   which is kept as the rollback. Superseded and kept until the PI decides:
-   `cxsv-bundle-20261214-1d7222b69ccd` (untagged build of the same release from main 1d7222b; record
+   which is kept as the rollback. These two are the only bundles on the NAS. Superseded and
+   **deleted 2026-12-15** (PI approval; bundle.json, MANIFEST.sha256, bundle.env, README, size and
+   DELETED.txt kept in `build/<panel>/provenance/deleted_bundle_<id>/`):
+   `cxsv-bundle-20261214-1d7222b69ccd` (untagged build of the same release from main 1d7222b,
+   10,481,901,457 bytes; provenance `/mnt/sargasso1/CxSV/build/panel-v1.4/provenance/deleted_bundle_20261214-1d7222b69ccd/`; record
    `/mnt/sargasso1/CxSV/patient_test_runs/dosage_fix_v14_20261215/README.md` and
    [../calibration/gene_dosage_runs/README.md](../calibration/gene_dosage_runs/README.md)),
-   `cxsv-bundle-20261212-9a10f01e67a7` (report-only panel-v1.3 bundle, never deployed) and
-   `cxsv-bundle-20261109-84d380e08cc4` (tag `panel-v1.2`, the former rollback; record
+   `cxsv-bundle-20261212-9a10f01e67a7` (report-only panel-v1.3 bundle, never deployed,
+   10,601,783,819 bytes; provenance `/mnt/sargasso1/CxSV/build/panel-v1.3/provenance/deleted_bundle_20261212-9a10f01e67a7/`) and
+   `cxsv-bundle-20261109-84d380e08cc4` (tag `panel-v1.2`, the former rollback, 10,577,419,887 bytes;
+   provenance `/mnt/sargasso1/CxSV/build/panel-v1.2-r2/provenance/deleted_bundle_20261109-84d380e08cc4/`; record
    [panel_v1.2/README.md](panel_v1.2/README.md) section 10). The first panel-v1.4 bundle
    `cxsv-bundle-20261214-39988f364cd3` ([panel_v1.4/README.md](panel_v1.4/README.md) section 8) was
    **deleted 2026-12-15** (PI approval; provenance
@@ -497,12 +502,16 @@ within the budget.
   MANIFEST.sha256 sha256 `036ca8f230e4b2b16c34b1b10d8012b06b3a07c47902187fc231776f6b4c09f5`, 2,381 files.
 - Validated 20 PASS, 0 FAIL (checks 1-10).
 - HG01868 (0 / 4 / 26 / 1,047) and the full HG00318 positive control (17 / 11 / 25 / 1,181; L01 1.72
-  Tier 1) are identical in scores to the untagged bundle `cxsv-bundle-20261214-1d7222b69ccd`; the
+  Tier 1) are identical in scores to the untagged bundle `cxsv-bundle-20261214-1d7222b69ccd` (deleted
+  2026-12-15); the
   reports differ in the Skein title and the bundle id.
 - Record: [panel_v1.4/README.md](panel_v1.4/README.md) section 9; validation records
   `/mnt/sargasso1/CxSV/build/panel-v1.4/validation_cxsv-bundle-20261215-cbe4ac1ec748/`.
 
-### 6-v1.2. Bundle with panel-v1.2-r2, 2026-11-09 (tagged; patient bundle until 2026-11-13)
+### 6-v1.2. Bundle with panel-v1.2-r2, 2026-11-09 (tagged; patient bundle until 2026-11-13; deleted 2026-12-15)
+
+> **Deleted 2026-12-15** (PI approval; rollback until the panel-v1.4 switch). Provenance:
+> `/mnt/sargasso1/CxSV/build/panel-v1.2-r2/provenance/deleted_bundle_20261109-84d380e08cc4/`.
 
 **Tagged bundle** `cxsv-bundle-20261109-84d380e08cc4`:
 - Built from tag `panel-v1.2` with the finalised release (manifest `3e46602d…`).

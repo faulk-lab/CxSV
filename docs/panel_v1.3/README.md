@@ -7,6 +7,10 @@ Status (2026-11-13):
   identical at the tag commit; PR #55).
 - **Patients switched** to the tagged bundle `cxsv-bundle-20261113-718df799a826` (section 6).
   Rollback: `cxsv-bundle-20261109-84d380e08cc4` (panel-v1.2).
+- **Update 2026-12-15:** patients moved to panel-v1.4 (`cxsv-bundle-20261215-cbe4ac1ec748`); this bundle,
+  `cxsv-bundle-20261113-718df799a826`, is now the rollback. `84d380e08cc4` and the report-only bundle
+  `9a10f01e67a7` (section 7) were **deleted 2026-12-15** (PI approval; provenance in
+  `build/panel-v1.2-r2/provenance/` and `build/panel-v1.3/provenance/deleted_bundle_20261212-9a10f01e67a7/`).
 - The first deployment attempt (2026-11-12, bundle `1c9c80d0e2c6`) stopped on two findings
   (section 4); they were resolved by PI decisions 21 (scorer quarantine of non-reference contigs,
   PR #53) and 22 (locus end = contig length + 1 accepted, PR #54).
@@ -305,7 +309,7 @@ The PI then asked to run them with the latest pipeline and to bring GitHub up to
 
 | | |
 |---|---|
-| bundle | `/mnt/sargasso1/CxSV/bundles/cxsv-bundle-20261212-9a10f01e67a7` (commit 9a10f01, untagged) |
+| bundle | `/mnt/sargasso1/CxSV/bundles/cxsv-bundle-20261212-9a10f01e67a7` (commit 9a10f01, untagged; **deleted 2026-12-15**, PI approval; provenance `/mnt/sargasso1/CxSV/build/panel-v1.3/provenance/deleted_bundle_20261212-9a10f01e67a7/`) |
 | panel release | `cxsv-panel-20261111-aa64baf08272` (panel-v1.3, finalised; release manifest `6ae39d76…`) |
 | size | 10,601,783,819 bytes; 2,379 files in `MANIFEST.sha256` (sha256 `a5c3ede67016207944acabd3531358d1300e5eeabbe168d89c554fcdf09395ce`) |
 | build note | make_bundle.sh warns that the release is tagged panel-v1.3 and the bundle commit carries no tag |

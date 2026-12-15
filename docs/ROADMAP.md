@@ -83,6 +83,10 @@ Each item below has a recommendation; nothing in it starts until the PI says so.
      `c40e26528d5f`, `33c075a22071`, `1dcabd9770f7`, `26085cdd9977` (manifests in
      `build/panel-v1.2-r2/provenance/deleted_bundle_<id>/`). `169503679a60` can go once the
      first v1.2 patient runs are reviewed;
+   - bundles after the panel-v1.4 switch (2026-12-15): only the patient bundle
+     `cxsv-bundle-20261215-cbe4ac1ec748` and the rollback `cxsv-bundle-20261113-718df799a826`. Deleted with
+     PI approval 2026-12-15: `39988f364cd3`, then `1d7222b69ccd`, `9a10f01e67a7` and `84d380e08cc4`
+     (31.66 GB; manifests in `build/<panel>/provenance/deleted_bundle_<id>/`);
    - optional: memtest86+ on betsy and a check that its new DIMMs run at stock speed.
 10. **Commit identity.** Agent commits on freya use the global git identity
     (Chris Faulk). Keep it, or set a separate author name for agent commits.
@@ -191,8 +195,8 @@ Each item below has a recommendation; nothing in it starts until the PI says so.
     (0 / 4 / 26 / 1,047) and the HG00318 positive control (17 Tier 1, L01 1.72) identical in scores to the
     untagged bundle 1d7222b69ccd. **Patients switched 2026-12-15** to `cxsv-bundle-20261215-cbe4ac1ec748`;
     rollback `cxsv-bundle-20261113-718df799a826` ([panel_v1.4/README.md](panel_v1.4/README.md) section 9).
-    Superseded bundles awaiting a PI deletion decision: `1d7222b69ccd`, `9a10f01e67a7`, `84d380e08cc4`
-    (about 31.7 GB together). panel-v1.4 keeps the panel-v1.3 calling fingerprint, so calling items 18
+    The superseded bundles `1d7222b69ccd`, `9a10f01e67a7` and `84d380e08cc4` (31.66 GB together) were
+    **deleted 2026-12-15** with PI approval (provenance in `build/<panel>/provenance/deleted_bundle_<id>/`). panel-v1.4 keeps the panel-v1.3 calling fingerprint, so calling items 18
     and 19 remain queued for the next calling release.
 
 ---
@@ -216,8 +220,8 @@ Each item below has a recommendation; nothing in it starts until the PI says so.
 | 13 | Oversized-cluster blind spot | **done 2026-11-04** (fix + panel evaluation); first panel-v1.1 build held (healthy Tier 1 +86%) and superseded; fix `svim_lowq` adopted 2026-11-05; panel-v1.1 released 2026-11-05 as `cxsv-panel-20261105-c31ecc9f8fa2` (healthy Tier 1 0.251, bundle validated, tag pending; docs/panel_v1.1/README.md) | `main` (`de23a0e`), `item13-oversized-clusters-2`, docs/OVERSIZED_CLUSTERS.md |
 | – | Small fixes 2026-11 (8 fixes from the panel-v1.0 validation) | done 2026-11-04; merged (PR #21) | `main`, below |
 | 14 | Library-chimerism QC (panel and patient) | **done 2026-11-06**: 24/1,619 panel libraries flagged; conservative mode on by default; no panel exclusion; bundle `cxsv-bundle-20261105-95126e14f036` validated 8/8, positive control unchanged; follow-ups (auto-detected QC group, wording, test-release ids) in bundle `cxsv-bundle-20261106-169503679a60` (commit 1695036), validated 8/8 | `main` (PR #28, #29), docs/LIBRARY_QC.md, docs/library_qc/DEPLOYMENT.md |
-| 15 | Copy-number-anchored detection of large DUP-TRP/INV-DUP and other CN-linked events | **Phase 2 done 2026-11-09**: panel-v1.2-r2 `cxsv-panel-20261108-fdac9ff80401` (sex-stratified chrX/chrY reference, PR #38), VERIFIED, healthy Tier 1 0.198 per genome, tagged `panel-v1.2` and finalised 2026-11-09; tagged bundle `cxsv-bundle-20261109-84d380e08cc4` validated 9/9 and **deployed for patients** (replaces 169503679a60 + panel-v1.1); the first candidate `6001d99ea4d4` was superseded (PC L01 failed) | docs/CN_LINKAGE.md, docs/panel_v1.2/README.md |
-| 16 | panel-v1.3 follow-ups: (a)–(d) from panel-v1.2, (e)–(o) from the nine-genome test run | **done; tagged and deployed 2026-11-13**: (a)–(o) merged (PRs #43, #44, #47, #48; tooling #49–#51, #53–#55); release `cxsv-panel-20261111-aa64baf08272` finalised (tag `panel-v1.3` on 718df79, source 1c9c80d), healthy Tier 1 0.2075 per genome (R10 0.2551), 0 public Tier 1; patient bundle `cxsv-bundle-20261113-718df799a826` (validation checks 1–10 + extras PASS, PC 13 planted Tier 1, L01 private, HG01868 0 Tier 1, nine genomes 1 Tier 1 = *NF1*); rollback `84d380e08cc4` | docs/panel_v1.3/README.md, docs/design_check_v13/README.md |
+| 15 | Copy-number-anchored detection of large DUP-TRP/INV-DUP and other CN-linked events | **Phase 2 done 2026-11-09**: panel-v1.2-r2 `cxsv-panel-20261108-fdac9ff80401` (sex-stratified chrX/chrY reference, PR #38), VERIFIED, healthy Tier 1 0.198 per genome, tagged `panel-v1.2` and finalised 2026-11-09; tagged bundle `cxsv-bundle-20261109-84d380e08cc4` validated 9/9 and **deployed for patients** (replaces 169503679a60 + panel-v1.1; rollback until 2026-12-15, then deleted); the first candidate `6001d99ea4d4` was superseded (PC L01 failed) | docs/CN_LINKAGE.md, docs/panel_v1.2/README.md |
+| 16 | panel-v1.3 follow-ups: (a)–(d) from panel-v1.2, (e)–(o) from the nine-genome test run | **done; tagged and deployed 2026-11-13**: (a)–(o) merged (PRs #43, #44, #47, #48; tooling #49–#51, #53–#55); release `cxsv-panel-20261111-aa64baf08272` finalised (tag `panel-v1.3` on 718df79, source 1c9c80d), healthy Tier 1 0.2075 per genome (R10 0.2551), 0 public Tier 1; patient bundle `cxsv-bundle-20261113-718df799a826` (validation checks 1–10 + extras PASS, PC 13 planted Tier 1, L01 private, HG01868 0 Tier 1, nine genomes 1 Tier 1 = *NF1*); rollback `84d380e08cc4` (deleted 2026-12-15; the rollback is now this bundle) | docs/panel_v1.3/README.md, docs/design_check_v13/README.md |
 | 17 | Test run on nine de-identified genomes (monkey_meth children's blood) with clinician-style reports | **done 2026-11-11**: 9/9 offline runs with the tagged v1.2 bundle; 2 Tier 1 in 9 genomes (0.22 per genome; R10 healthy expectation 0.247): private *NF1* deletion (BOC_4433, needs confirmation) and a public *BRSK2* locus (scoring weakness, item 16 e) | below; NAS `patient_test_runs/monkeymeth_20261110/` |
 | 18 | Sniffles2 PAR BND mate contig `chrN` reaches junction tables and locus ids | **scorer quarantine done 2026-11-13** (PR #53, decision 21): such loci removed or their chrN junctions dropped, 0 LOFO Tier 1 affected; **calling fix queued for v1.4** (266 panel junction sites, 18 panel loci) | below, docs/panel_v1.3/README.md |
 | 19 | Contig-end off-by-one: BND window not clamped to the contig (end = length + 1) | **v1.4 calling item** (decision 22): 24 panel loci in panel-v1.2-r2 and panel-v1.3, never Tier 1; tolerated by validation check 10 for v1.3 (PR #54) | below |
@@ -240,11 +244,15 @@ All data on `/mnt/sargasso1/CxSV/datasets`, aligned to T2T-CHM13v2 (UCSC `hs1`).
 17x in at least one file, but the panel has no coverage floor (PI, 2026-10-29). Superpopulation labels (from the 1kGP-LRSC metadata and IGSR):
 AFR 434, SAS 314, EAS 299, EUR 277, AMR 245, unlabelled 13.
 
-**Current released panel (since 2026-11-09):** `cxsv-panel-20261108-fdac9ff80401` (tag `panel-v1.2`,
-calling fingerprint `fdac9ff80401`), at `/mnt/sargasso1/CxSV/build/panel-v1.2-r2/results/panel/release`
-and inside the patient bundle `/mnt/sargasso1/CxSV/bundles/cxsv-bundle-20261109-84d380e08cc4`.
-Earlier releases: panel-v1.0 `cxsv-panel-20261102-cd7e1d194cd4` (item 12), panel-v1.1
-`cxsv-panel-20261105-c31ecc9f8fa2` (item 13).
+**Current released panel (since 2026-12-15):** panel-v1.4 `cxsv-panel-20261213-aa64baf08272` (tag `panel-v1.4`,
+calling fingerprint `aa64baf08272`; 1,560 genomes, one per individual, library-QC-flagged genomes removed), at
+`/mnt/sargasso1/CxSV/build/panel-v1.4/results/panel/release` and inside the patient bundle
+`/mnt/sargasso1/CxSV/bundles/cxsv-bundle-20261215-cbe4ac1ec748` (decision 23). Earlier releases: panel-v1.0
+`cxsv-panel-20261102-cd7e1d194cd4` (item 12), panel-v1.1 `cxsv-panel-20261105-c31ecc9f8fa2` (item 13), panel-v1.2
+`cxsv-panel-20261108-fdac9ff80401` (item 15; its bundle `cxsv-bundle-20261109-84d380e08cc4` was deleted
+2026-12-15), panel-v1.3 `cxsv-panel-20261111-aa64baf08272` (item 16; in the rollback bundle
+`cxsv-bundle-20261113-718df799a826`). The registry numbers above describe the 1,619-file pool that
+panel-v1.0 to v1.3 used.
 
 ---
 
@@ -478,7 +486,8 @@ per fix, each with a test. None changes the calling fingerprint
 
 **Resolved 2026-12-15 (decision 23):** the reconstruction panels (#57) and the long-list fixes (#59, #60)
 reached patients with the tagged panel-v1.4 bundle `cxsv-bundle-20261215-cbe4ac1ec748`, so (a) is moot and
-9a10f01e67a7 is superseded (kept until the PI decides on deletion). (b) and (c) stay open. Small follow-up
+9a10f01e67a7 is superseded and was **deleted 2026-12-15** (PI approval; provenance
+`/mnt/sargasso1/CxSV/build/panel-v1.3/provenance/deleted_bundle_20261212-9a10f01e67a7/`). (b) and (c) stay open. Small follow-up
 found in the post-tag check: `_type_note` in `workflow/lib/cxsv_recon.py` joins a set of caller type labels
 (`'/'.join(v)`), so their order ("INV/DUP" or "DUP/INV") can change between runs; sort them (text only,
 no score effect).

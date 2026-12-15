@@ -4,7 +4,7 @@ Status (2026-12-15): **tagged `panel-v1.4`, release finalized, patients switched
 Release `cxsv-panel-20261213-aa64baf08272` built and VERIFIED (section 5), compared with
 panel-v1.3 (section 6), healthy calibration 0.1705 Tier 1 per genome (section 7), first bundle
 `cxsv-bundle-20261214-39988f364cd3` (section 8; superseded by `cxsv-bundle-20261214-1d7222b69ccd`
-and deleted 2026-12-15). With PI approval (2026-12-15) the annotated tag `panel-v1.4` was put on
+and deleted 2026-12-15; 1d7222b69ccd was deleted the same day after the switch). With PI approval (2026-12-15) the annotated tag `panel-v1.4` was put on
 main cbe4ac1, the release was finalized, and the patient bundle
 **`cxsv-bundle-20261215-cbe4ac1ec748`** was built from the tag, validated and deployed. Rollback:
 `cxsv-bundle-20261113-718df799a826` (panel-v1.3).
@@ -368,7 +368,7 @@ VERIFIED (`provenance/verify_panel_release_final.txt`). Pre-finalize copies:
 | image | `cxsv-pipeline:ddfe0617e229` reused, SIF `b1aed2bb…` |
 | `bundle.json` | `source.git_tag` `panel-v1.4` (object `308b6741…`); `panel_release.git_tag` `panel-v1.4`, `finalised_utc` 2026-12-15T18:40:58Z, `release_manifest_sha256` `7ca28089…`, `release_json_sha256` `7168cdf6…` |
 | checks | `run_cxsv.sh verify-bundle`: all 2,381 files verified; `verify-release`: VERIFIED; the embedded `release.json` and `release_manifest.tsv` are byte-identical to the finalized release |
-| vs the validated untagged bundle `1d7222b69ccd` | 2,345 of 2,370 shared manifest rows identical, 11 files new (repository files added by PRs #70-#72). The 25 differing rows are `bundle.json`, `bundle.env` and `README.md` (bundle id, tag fields), the embedded `release.json` and `release_manifest.tsv` (finalized), `source/` (archive and git bundle of the new commit), the `__pycache__` bytecode file (ROADMAP item 19 note) and 17 `repo/` files changed between 1d7222b and cbe4ac1 (docs, records, the Skein strings). The image, reference, resources, catalogues, literature set and every other release file are byte-identical. |
+| vs the validated untagged bundle `1d7222b69ccd` (deleted 2026-12-15) | 2,345 of 2,370 shared manifest rows identical, 11 files new (repository files added by PRs #70-#72). The 25 differing rows are `bundle.json`, `bundle.env` and `README.md` (bundle id, tag fields), the embedded `release.json` and `release_manifest.tsv` (finalized), `source/` (archive and git bundle of the new commit), the `__pycache__` bytecode file (ROADMAP item 19 note) and 17 `repo/` files changed between 1d7222b and cbe4ac1 (docs, records, the Skein strings). The image, reference, resources, catalogues, literature set and every other release file are byte-identical. |
 
 **Validation** (`validate_bundle.sh`, CORES=16, STANDIN_RUN=standin_HG01868, stand-in copied to
 freya scratch and checked against its `.sha256`; 9,516 s, run alongside the positive control):
@@ -412,19 +412,22 @@ now holds the finalized `release.json` and `release_manifest.tsv`. Its MD5SUMS w
 finalized release (1,582 files; only those two lines changed), `md5sum -c` passes, the copy verifies
 against the finalized manifest, and the README states the tag, the tag commit and the finalization.
 
-Bundles on the NAS (none deleted; deletion needs PI approval):
+Bundles on the NAS at the switch. **Update 2026-12-15 17:09 CST:** with PI approval the three superseded
+bundles were deleted; their bundle.json, MANIFEST.sha256, bundle.env, README, size and DELETED.txt are in
+`/mnt/sargasso1/CxSV/build/panel-v1.4/provenance/deleted_bundle_20261214-1d7222b69ccd/`, `/mnt/sargasso1/CxSV/build/panel-v1.3/provenance/deleted_bundle_20261212-9a10f01e67a7/` and `/mnt/sargasso1/CxSV/build/panel-v1.2-r2/provenance/deleted_bundle_20261109-84d380e08cc4/`.
+The NAS now holds only the patient bundle (2,381/2,381 files verified) and the rollback (2,302/2,302).
 
 | bundle | role | bytes |
 |---|---|---|
 | cxsv-bundle-20261215-cbe4ac1ec748 | **current patient bundle** (tag panel-v1.4) | 10,482,663,985 |
 | cxsv-bundle-20261113-718df799a826 | rollback (tag panel-v1.3) | 10,600,573,455 |
-| cxsv-bundle-20261214-1d7222b69ccd | superseded: validated untagged panel-v1.4 bundle (gene-dosage fix) | 10,481,901,457 |
-| cxsv-bundle-20261212-9a10f01e67a7 | superseded: report-only panel-v1.3 bundle, never deployed (ROADMAP item 20) | 10,601,783,819 |
-| cxsv-bundle-20261109-84d380e08cc4 | superseded: former rollback (tag panel-v1.2) | 10,577,419,887 |
+| cxsv-bundle-20261214-1d7222b69ccd | superseded: validated untagged panel-v1.4 bundle (gene-dosage fix); **deleted 2026-12-15** | 10,481,901,457 |
+| cxsv-bundle-20261212-9a10f01e67a7 | superseded: report-only panel-v1.3 bundle, never deployed (ROADMAP item 20); **deleted 2026-12-15** | 10,601,783,819 |
+| cxsv-bundle-20261109-84d380e08cc4 | superseded: former rollback (tag panel-v1.2); **deleted 2026-12-15** | 10,577,419,887 |
 
 ## 10. Literature test A on panel-v1.4 (2026-12-15)
 
-Re-run with the PI's approval through bundle `cxsv-bundle-20261214-1d7222b69ccd` (results, attribution and per-event
+Re-run with the PI's approval through bundle `cxsv-bundle-20261214-1d7222b69ccd` (deleted 2026-12-15 after the run; results, attribution and per-event
 explanations: [docs/literature_v14](../literature_v14/README.md)). Junction track 8/63 called, 7 Tier 1 (unchanged);
 both tracks 39/63, 35 Tier 1 (v1.3: 40, 34); DUP-TRP/INV-DUP 26/26, 24 Tier 1 (v1.3: 23). The simulation grid was not
 re-run.

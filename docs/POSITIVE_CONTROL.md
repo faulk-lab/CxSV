@@ -128,6 +128,10 @@ and `calibration/gene_dosage_runs/freya_chain.sh`.
 
 ### Current result: panel-v1.4, fixed bundle `cxsv-bundle-20261214-1d7222b69ccd` (2026-12-15)
 
+> The bundle `1d7222b69ccd` was deleted on 2026-12-15 (PI approval; provenance
+> `/mnt/sargasso1/CxSV/build/panel-v1.4/provenance/deleted_bundle_20261214-1d7222b69ccd/`). The tagged patient bundle
+> `cxsv-bundle-20261215-cbe4ac1ec748` reproduces these scores byte for byte (below).
+
 Bundle from main `1d7222b` (gene dosage over runs of adjacent copy-number segments,
 docs/SCORING.md section 6h), panel-v1.4 release `cxsv-panel-20261213-aa64baf08272`
 (1,560 genomes; 1,559 used after the host exclusion), validated 20/20. Record:

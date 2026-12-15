@@ -2,7 +2,8 @@
 
 Literature test A (lit-v1.0: 63 published germline CxSVs resolved to junctions; 26 DUP-TRP/INV-DUP) was re-run
 against panel-v1.4 (release `cxsv-panel-20261213-aa64baf08272`, 1,560 genomes, one per individual,
-library-QC-flagged genomes removed) through the validated bundle `cxsv-bundle-20261214-1d7222b69ccd`, the way the
+library-QC-flagged genomes removed) through the validated bundle `cxsv-bundle-20261214-1d7222b69ccd` (deleted 2026-12-15 after the run; same
+scoring code as the patient bundle `cxsv-bundle-20261215-cbe4ac1ec748` apart from report titles), the way the
 panel-v1.3 run was done (scripts and settings: [calibration/literature_v14](../../calibration/literature_v14/README.md)).
 The simulation grid was not re-run.
 
