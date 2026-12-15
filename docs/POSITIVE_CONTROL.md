@@ -24,8 +24,10 @@ files stay on the NAS unchanged.
 > **Data handling.** The host reads are public (1kGP LRSC,
 > `1kGP_LRSC_ONT_CHM13/HG00318_PMDV_FINAL.haplotagged.bam`). The spliced control
 > CRAM (`/mnt/sargasso1/CxSV/datasets/pos_control_HG00318/release/`, ~58 GB with
-> all add-ons) holds only public host reads plus simulated reads, so it can be
-> shared on request or deposited. The repository holds the generator code,
+> all add-ons) holds only public host reads plus simulated reads. It is archived by the authors
+> (PI decision 2026-12-15: lab NAS, not a public archive; available on request) in
+> `/mnt/sargasso1/CxSV/deposits/CxSV_positive-control_HG00318_simulated-events_E01-E13_L01-L04/`
+> (README, MD5SUMS, data/). The repository holds the generator code,
 > `events.yaml`, the truth set and summary counts. CI runs the fully synthetic
 > test in `tests/synthetic/` instead.
 

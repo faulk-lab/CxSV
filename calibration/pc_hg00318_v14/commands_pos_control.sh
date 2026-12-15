@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Commands run for pos_control_HG00318_v14_20261214 (freya, 2026-12-14). Record, not a pipeline:
 # each block was run as a separate job; working copies lived in /home/minknow/scratch/pcv14 (since removed).
+# NOTE: this bundle was deleted on 2026-12-15 (superseded by cxsv-bundle-20261214-1d7222b69ccd);
+# provenance in /mnt/sargasso1/CxSV/build/panel-v1.4/provenance/deleted_bundle_20261214-39988f364cd3/. Re-run with B set to the current bundle.
 B=/mnt/sargasso1/CxSV/bundles/cxsv-bundle-20261214-39988f364cd3
 P=/mnt/sargasso1/CxSV/datasets/pos_control_HG00318
 R=/home/minknow/scratch/repos/CxSV-pcrun          # clone of faulk-lab/CxSV, branch pc-hg00318-v14-runs

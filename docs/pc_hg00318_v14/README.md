@@ -6,7 +6,8 @@
 > comparison figure `docs/figures/pc_hg00318_v14/pc_hosts_3559v13_hg00318v14fix.png` and tables
 > `pc_hosts_3559v13_hg00318v14fix.*` in this folder.
 
-Validation runs of the panel-v1.4 bundle `cxsv-bundle-20261214-39988f364cd3` (untagged; patients stay on 718df79).
+Validation runs of the first panel-v1.4 bundle `cxsv-bundle-20261214-39988f364cd3` (untagged; deleted 2026-12-15,
+provenance in `build/panel-v1.4/provenance/deleted_bundle_20261214-39988f364cd3/`; patients stay on 718df79).
 Full records (outputs, logs, MD5SUMS) are on the NAS:
 
 - `/mnt/sargasso1/CxSV/patient_test_runs/pos_control_HG00318_v14_20261214/`
@@ -33,7 +34,7 @@ compared with the published BOC_3559-hosted control on panel-v1.3 (manuscript dr
 
 | item | value |
 |---|---|
-| bundle | `cxsv-bundle-20261214-39988f364cd3` (main 39988f3; image `cxsv-pipeline:ddfe0617e229`, SIF `b1aed2bb...`) |
+| bundle | `cxsv-bundle-20261214-39988f364cd3`, deleted 2026-12-15 (main 39988f3; image `cxsv-pipeline:ddfe0617e229`, SIF `b1aed2bb...`) |
 | panel release | `cxsv-panel-20261213-aa64baf08272` (panel-v1.4, 1,560 individuals; manifest `6f3558f6...`), VERIFIED before and after |
 | calling fingerprint | `aa64baf08272...`, COMPATIBLE |
 | host exclusion | `panel_exclude_individuals: [HG00318]` + sheet `individual_id HG00318` |

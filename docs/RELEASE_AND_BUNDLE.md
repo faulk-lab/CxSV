@@ -32,8 +32,11 @@ network, from material whose origin can be checked. This document defines:
    `/mnt/sargasso1/CxSV/patient_test_runs/dosage_fix_v14_20261215/README.md` and
    [../calibration/gene_dosage_runs/README.md](../calibration/gene_dosage_runs/README.md). It
    supersedes the first panel-v1.4 bundle `cxsv-bundle-20261214-39988f364cd3` (main 39988f3; record
-   [panel_v1.4/README.md](panel_v1.4/README.md) section 8), which is kept until the PI decides on
-   deletion. Patients stay on 718df799a826 until the PI approves a tag and a switch.
+   [panel_v1.4/README.md](panel_v1.4/README.md) section 8), which was **deleted 2026-12-15** (PI approval; provenance `/mnt/sargasso1/CxSV/build/panel-v1.4/provenance/deleted_bundle_20261214-39988f364cd3/`, validation records `/mnt/sargasso1/CxSV/build/panel-v1.4/validation/`). Patients stay on 718df799a826 until the PI approves a tag and a switch.
+   **Archived release (2026-12-15):** the panel-v1.4 release is archived by the authors on the lab NAS
+   (not a public archive; available on request) in
+   `/mnt/sargasso1/CxSV/deposits/CxSV_background-panel-v1.4_cxsv-panel-20261213-aa64baf08272/` (README,
+   MD5SUMS, data/).
    **Positive control:** since 2026-12-13 the bundles are checked with the HG00318-hosted control
    (`PC_INDIVIDUAL=HG00318 PANEL_EXCLUDE=HG00318`; [POSITIVE_CONTROL.md](POSITIVE_CONTROL.md)); the
    positive-control results in the dated records 6a-6-v1.2 below used the BOC_3559 host.
