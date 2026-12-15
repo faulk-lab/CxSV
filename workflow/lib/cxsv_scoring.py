@@ -11,9 +11,9 @@ Feature groups
 --------------
 privacy        panel carriers weighted by panel callability; external catalogues
                (max AF per catalogue, the most common one counts, never summed)
-genes          genes broken by a breakend or wholly lost / gained (copy number
-               from read depth), weighted by ClinGen HI / TS scores, gnomAD
-               LOEUF as fallback; ClinGen curated REGIONS lost / gained (item 9;
+genes          genes broken by a breakend or wholly inside a run of lost / gained
+               segments (copy number from read depth; affected_genes), weighted
+               by ClinGen HI / TS scores, gnomAD LOEUF as fallback; ClinGen curated REGIONS lost / gained (item 9;
                combined with the gene points as a maximum, never summed); exons;
                gene count; no gene at all
 event          complexity class and size
@@ -527,6 +527,48 @@ def merge_runs(intervals, max_gap):
         else:
             out.append((c, s, e))
     return out
+
+
+def affected_genes(genes, losses, gains, breakends, margin, points=None):
+    """{gene: mode} of one locus, mode lost | gained | broken (gene_dosage, gene count,
+    HPO and OMIM features).
+
+    genes: IntervalIndex of genes (label = gene name); losses / gains: [(chrom, start,
+    end)] depth segments with a copy-number loss / gain (each trimmed by `margin` bp);
+    breakends: [(chrom, pos)]; points: optional callable (gene, mode) -> gene points.
+
+    Adjacent same-direction segments are merged into runs with merge_runs(max_gap =
+    2 x margin), the region-dosage rule, so a copy-number step inside one gain (3 -> 4
+    copies) or one loss (1 -> 0) does not hide a gene. Precedence, first match wins:
+      1. wholly inside a lost run (+/- margin)        -> lost (hi_lost >= hi_broken);
+      2. wholly inside ONE gained segment             -> gained (the rule before runs);
+      3. a breakend inside the gene                   -> broken;
+      4. wholly inside a gained run                   -> gained; a gene already broken
+         becomes gained only when points(g, 'gained') > points(g, 'broken'), so a gene
+         that is both duplicated and disrupted is scored by the larger of TS and HI.
+    With no adjacent segments this is exactly the single-segment rule, and a gene's
+    points never drop below what that rule gave. Points do not depend on the
+    copy-number level (gene_points uses the mode only)."""
+    def inside(ivs):
+        for c, s, e in ivs:
+            for gs, ge, g in genes.overlapping(c, s, e):
+                if gs >= s - margin and ge <= e + margin:
+                    yield g
+    affected = {}
+    for g in inside(merge_runs(losses, 2 * margin)):
+        affected.setdefault(g, "lost")
+    for g in inside(gains):
+        affected.setdefault(g, "gained")
+    for c, p in breakends:
+        for gs, ge, g in genes.overlapping(c, p - 1, p):
+            affected.setdefault(g, "broken")
+    for g in inside(merge_runs(gains, 2 * margin)):
+        if g not in affected:
+            affected[g] = "gained"
+        elif (affected[g] == "broken" and points is not None
+              and points(g, "gained") > points(g, "broken")):
+            affected[g] = "gained"
+    return affected
 
 
 def region_hits(index, regions, runs, mode, margin):

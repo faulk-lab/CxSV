@@ -59,7 +59,7 @@ Positive points weigh towards pathogenic. Totals are sums. Every weight is in
 |---|---|---|---|
 | privacy | `panel_privacy` | private: **+0.30 × Panel_Callable / Panel_Individuals** (absent where the panel could not see it is no evidence; unknown callability × 0.5); public **−1.00**; shared_junctions: **graded** (item 10) **−1.00 × ramp(f)**, f = Panel_Junctions_Seen / Panel_Junctions, ramp 0 at f ≤ 0.55, 1 at f ≥ 0.70, linear between (section "Graded privacy") | ClinGen 4O (common in the population) |
 | privacy | `catalogue_frequency` | the most severe catalogue that *contains* the locus (≥ 0.75 of its junctions matched): max AF ≥ 0.01 −1.00, ≥ 0.001 −0.50, lower or not given −0.25. Combined privacy = min(panel, catalogue); catalogues are **never summed** (they overlap each other and the panel) | ClinGen 4O |
-| genes | `gene_dosage` | max over affected genes. A gene is **broken** (a breakend inside it), **lost** or **gained** (wholly inside a segment with a copy-number change from read depth). Broken: HI 3 +0.90, HI 2 +0.45, HI 1 +0.15. Lost: HI 3 +1.00 / 2 +0.45 / 1 +0.15. Gained: TS 3 +1.00 / 2 +0.45 / 1 +0.15. Without curated HI evidence (not curated, 0 or 30, never over a curated 40): gnomAD LOEUF < 0.35 +0.30, < 0.6 +0.15 | ClinGen section 2 (2A, 2E, 2H) |
+| genes | `gene_dosage` | max over affected genes. A gene is **broken** (a breakend inside it), **lost** or **gained** (wholly inside a run of adjacent lost or gained read-depth segments, merged as for `region_dosage`; precedence in section 6h). Broken: HI 3 +0.90, HI 2 +0.45, HI 1 +0.15. Lost: HI 3 +1.00 / 2 +0.45 / 1 +0.15. Gained: TS 3 +1.00 / 2 +0.45 / 1 +0.15. Without curated HI evidence (not curated, 0 or 30, never over a curated 40): gnomAD LOEUF < 0.35 +0.30, < 0.6 +0.15 | ClinGen section 2 (2A, 2E, 2H) |
 | genes | `region_dosage` | ClinGen **curated regions** (item 9), max over regions. A region is **contained** when it lies wholly inside one run of lost (HI score) or gained (TS score) segments: HI/TS 3 +1.00, 2 +0.45, 1 +0.15 (ClinGen 2A). **Partial** overlap: those points × 0.50 (loss) or × 0.25 (gain) × the fraction of the region covered. HI/TS 0, 30, 40: 0. Points = max(0, region − `gene_dosage`): the locus's dosage evidence is **max(gene, region)**, never summed | ClinGen section 2 (2A, 2B) |
 | genes | `exons` | ≥ 1 exon in the rearranged interval or hit by a breakend +0.15 | ClinGen 2 (coding content) |
 | genes | `gene_count` | ≥ 25 affected genes +0.45, ≥ 35 +0.90 | ClinGen section 3 |
@@ -689,6 +689,53 @@ the host's own copy-number candidates, and only if `individual_id` is not set to
   master and junction tables and the calling fingerprint match the default run, and the
   exclusion is stated in all three reports. An unknown id is refused at parse time.
 - The calling fingerprint is unchanged: aa64baf08272 (panel-v1.3) for main and for this change.
+
+## 6h. Gene dosage across a copy-number step (PI decision 2026-12-14)
+
+*Finding.* The HG00318 positive control on panel-v1.4 (bundle 39988f3) scored event L01, the
+*PLP1* duplication-triplication on chrX, 0.72 (Tier 2); the earlier BOC_3559-host control on
+panel-v1.3 had scored it 1.53 (Tier 1). With this fix it scores 1.72 (Tier 1). At 52x the
+copy-number track split the gain into adjacent 3- and 4-copy segments, and the step
+(chrX:102,226,000) lies inside *PLP1* (chrX:102,223,462-102,239,585). The gene rule needed a
+gene to lie wholly inside **one** gained segment, so *PLP1* was neither gained nor broken and
+lost its TS 3 points (+1.00). Region dosage already merged adjacent segments into runs; gene
+dosage did not.
+
+*Rule* (`cxsv_scoring.affected_genes`, called by `score_cxsv.py`). Adjacent same-direction
+depth segments are merged into runs with `merge_runs`, the region-dosage rule: segments on the
+same chromosome at most 2 x `margin_bp` (400 bp) apart. Any copy-number states with CN above
+ploidy form one gained run, and CN 1 and CN 0 form one lost run. A gain next to a loss, or two
+gains separated by a copy-neutral segment, are not merged. A gene's mode is the first that
+applies:
+
+1. wholly inside a lost run (+/- `margin_bp`): **lost**;
+2. wholly inside one gained segment: **gained** (the rule before this change);
+3. a breakend inside the gene: **broken**;
+4. wholly inside a gained run: **gained**. A gene already *broken* by step 3 becomes gained
+   only when its TS points exceed its HI-broken points, so a gene that is both duplicated
+   and disrupted is scored by the larger of the two; ties keep *broken*.
+
+Points depend on the mode only, not on the copy-number level, so a duplication and a
+triplication of a TS 3 gene both earn +1.00, and no run minimum or majority segment needs to
+be chosen. *lost* is placed ahead of *broken* because `hi_lost` >= `hi_broken` at every HI
+score (LOEUF points are the same for both), so the change to *lost* never lowers a gene's points.
+With no adjacent segments the rule is the single-segment rule exactly. With adjacent segments
+the set of affected genes only grows, and no gene's points drop
+(`tests/unit/test_gene_dosage_runs.py`, including a randomized check). The affected-gene set
+also feeds the gene count, HPO and OMIM features.
+
+*Effect on saved panel-v1.4 runs.* `score_cxsv.py` was re-run standalone on the saved inputs
+in the bundle SIF, old and new scorer on identical inputs
+(`calibration/gene_dosage_runs/rescore_standalone.py`; the old scorer reproduced every saved
+`cxsv_scores.tsv` byte for byte). In the HG00318 full genome, L01 (chrX:101752000-102494000)
+goes from 0.72 Tier 2 to 1.72 Tier 1 (`gene_dosage` 0.00 to 1.00, *PLP1* gained), and no
+other locus changes. In the nine test genomes no total or tier changes. Thirteen loci in six
+genomes relabel a gene from broken to lost (a breakend at a CN step inside a loss) with no change
+in any feature's points, and three genomes are byte-identical. Per-locus table:
+`calibration/gene_dosage_runs/README.md`.
+
+`score_cxsv.py`, `cxsv_scoring.py` and `config/scoring.yaml` are outside `CALLING_CODE`. The
+calling fingerprint stays aa64baf08272 (panel-v1.4), so the change needs re-scoring only.
 
 ## 7. Known limitations and open findings
 

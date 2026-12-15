@@ -1,0 +1,15 @@
+run	Locus_ID	old_total	new_total	old_tier	new_tier	changed_points	old_genes	new_genes
+HG00318_PC	chrX:101752000-102494000	0.72	1.72	Tier2	Tier1_high_priority	gene_dosage 0.00->1.00	BEX2:gained,BEX3:gained,H2BW1:gained,H2BW2:gained,MORF4L2:gained,RAB40A:gained,RAB9B:gained,TCEAL1:gained,TCEAL3:gained,TCEAL4:gained,TCEAL7:gained,TCEAL9:gained,TMEM31:gained,TMSB15B:broken	BEX2:gained,BEX3:gained,H2BW1:gained,H2BW2:gained,MORF4L2:gained,PLP1:gained,RAB40A:gained,RAB9B:gained,TCEAL1:gained,TCEAL3:gained,TCEAL4:gained,TCEAL7:gained,TCEAL9:gained,TMEM31:gained,TMSB15B:broken
+BOC_1882	chr2:242245549-242410222	-0.22	-0.22	Benign_likely	Benign_likely		D2HGDH:broken,FAM240C:broken,NEU4:broken	D2HGDH:broken,FAM240C:broken,NEU4:lost
+BOC_3559	chr5:181507905-181660689	-0.35	-0.35	Benign_likely	Benign_likely		BTNL3:broken,BTNL9:broken	BTNL3:lost,BTNL9:broken
+BOC_4433	chr1:789301-936659	-0.46	-0.46	Benign_likely	Benign_likely		ATAD3B:broken,ATAD3C:broken,MXRA8:broken,TMEM88B:broken	ATAD3B:lost,ATAD3C:broken,MXRA8:broken,TMEM88B:broken
+BOC_4433	chr19:54719263-54735604	-1.00	-1.00	Benign_likely	Benign_likely		SIGLEC14:broken	SIGLEC14:lost
+BOC_5002	chr5:181507997-181720815	-0.09	-0.09	Benign_likely	Benign_likely		BTNL3:broken,BTNL9:broken	BTNL3:lost,BTNL9:broken
+BOC_5883	chr19:741029-841175	0.10	0.10	Tier3	Tier3		AZU1:broken,CFD:broken,MED16:broken,PLPPR3:broken,PRTN3:broken,PTBP1:lost	AZU1:broken,CFD:broken,MED16:broken,PLPPR3:lost,PRTN3:broken,PTBP1:lost
+BOC_5883	chr13:56369138-56374494	0.05	0.05	Tier3	Tier3		PRR20C:broken	PRR20C:lost
+BOC_5883	chr20:65832669-66107749	0.03	0.03	Tier3	Tier3		C20orf204:lost,LKAAEAR1:lost,MYT1:broken,NPBWR2:broken,OPRL1:lost,PRPF6:broken,RGS19:lost,TCEA2:broken	C20orf204:lost,LKAAEAR1:lost,MYT1:broken,NPBWR2:lost,OPRL1:lost,PRPF6:broken,RGS19:lost,TCEA2:broken
+BOC_5883	chr10:133298995-133384584	-0.11	-0.11	Benign_likely	Benign_likely		LRRC27:broken,PWWP2B:broken	LRRC27:broken,PWWP2B:lost
+BOC_5883	chr19:197134-643310	-0.36	-0.36	Benign_likely	Benign_likely		CDC34:broken,FGF22:lost,GZMM:broken,HCN2:broken,MIER2:broken,ODF3L2:broken,POLRMT:broken,PRSS57:broken,RNF126:lost,SHC2:broken	CDC34:lost,FGF22:lost,GZMM:lost,HCN2:broken,MIER2:broken,ODF3L2:broken,POLRMT:lost,PRSS57:broken,RNF126:lost,SHC2:broken
+BOC_5883	chr22:50383985-50478335	-0.39	-0.39	Benign_likely	Benign_likely		ALG12:broken,CRELD2:broken,PIM3:lost,ZBED4:broken	ALG12:lost,CRELD2:lost,PIM3:lost,ZBED4:broken
+BOC_7308	chr6:32335915-32543517	0.21	0.21	Tier3	Tier3		HLA-DQA1:broken,HLA-DQB1:broken,HLA-DRB1:broken,HLA-DRB3:broken	HLA-DQA1:broken,HLA-DQB1:broken,HLA-DRB1:broken,HLA-DRB3:lost
+BOC_7308	chrY:14116-204555	-0.52	-0.52	Benign_likely	Benign_likely		GTPBP6:broken,PLCXD1:broken,PPP2R3B:broken	GTPBP6:broken,PLCXD1:lost,PPP2R3B:broken
