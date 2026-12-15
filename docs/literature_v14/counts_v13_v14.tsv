@@ -1,0 +1,19 @@
+test	group	events	called_v1.3	called_v1.4	tier1_v1.3	tier1_v1.4	changed
+junction-level (v1.0)	all	63	8	8	6	6	False
+junction-level (v1.0)	dup_trp	26	0	0	0	0	False
+junction-level (v1.0)	other	37	8	8	6	6	False
+junction-level (breakends)	all	63	24	24	18	18	False
+junction-level (breakends)	dup_trp	26	1	1	1	1	False
+junction-level (breakends)	other	37	23	23	17	17	False
+junction-level (main)	all	63	8	8	7	7	False
+junction-level (main)	dup_trp	26	0	0	0	0	False
+junction-level (main)	other	37	8	8	7	7	False
+junction-level (filter_off)	all	63	9	9	8	8	False
+junction-level (filter_off)	dup_trp	26	1	1	1	1	False
+junction-level (filter_off)	other	37	8	8	7	7	False
+CN-level (v13)	all	63	40	39	34	35	True
+CN-level (v13)	dup_trp	26	26	26	23	24	True
+CN-level (v13)	other	37	14	13	11	11	True
+CN-level (v12rule)	all	63	38	39	32	35	True
+CN-level (v12rule)	dup_trp	26	24	26	21	24	True
+CN-level (v12rule)	other	37	14	13	11	11	True

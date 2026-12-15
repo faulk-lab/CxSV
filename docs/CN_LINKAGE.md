@@ -442,3 +442,14 @@ chrX/chrY public rule, isolating D2. `--cn-set` passes `cn_segment.py --set` ove
 - **Remaining differences from the prototype design:** the donors are members of the
   release ONT_LRSC_R10 PoN (`in_pon` yes), not left out with their family,
   and only the donor's own libraries are left out of the public filter (patient semantics).
+
+### 6b. Re-run on panel-v1.4 (2026-12-15)
+
+Literature test A was re-run against panel-v1.4 through bundle `cxsv-bundle-20261214-1d7222b69ccd`, the way the
+panel-v1.3 run was done ([docs/literature_v14](literature_v14/README.md); scripts in `calibration/literature_v14/`).
+CN track (released rule): 39/63 called, 35 Tier 1 (v1.3: 40, 34); DUP-TRP/INV-DUP 26/26, 24 Tier 1 (v1.3: 23);
+v1.2 chrX/chrY rule 39/35 and DUP-TRP 26/24 (v1.3: 38/32, 24/21); junction track unchanged (8/63, 7 Tier 1). A
+counterfactual arm (bundle code on the panel-v1.3 release) reproduces v1.3 exactly, so all count and tier changes come
+from the panel of normals and panel carriers of the 1,560-genome panel. GRO24_BAB15705 is Tier 1 again (see the
+prototype comparison above), and GRO24_BAB2727 and GRO24_BAB3274 are no longer public under the v1.2 rule because the
+~46 kb triplicated segment is now segmented separately.

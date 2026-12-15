@@ -328,3 +328,10 @@ counts as on panel-v1.3 (bundle 9a10f01e67a7). The release check record shows fi
 
 Patients stay on `cxsv-bundle-20261113-718df799a826` (rollback 84d380e08cc4). Tagging
 panel-v1.4, finalizing the release and switching patients are PI decisions.
+
+## 9. Literature test A on panel-v1.4 (2026-12-15)
+
+Re-run with the PI's approval through bundle `cxsv-bundle-20261214-1d7222b69ccd` (results, attribution and per-event
+explanations: [docs/literature_v14](../literature_v14/README.md)). Junction track 8/63 called, 7 Tier 1 (unchanged);
+both tracks 39/63, 35 Tier 1 (v1.3: 40, 34); DUP-TRP/INV-DUP 26/26, 24 Tier 1 (v1.3: 23). The simulation grid was not
+re-run.

@@ -347,3 +347,8 @@ python docs/item11/make_figures.py --literature /mnt/sargasso1/CxSV/resources/li
   flagged `sign;hgvs_conflict` in `curated/nazaryan2018_junction_types.tsv`.
   For P2109_123, the Table 1 HGVS is used for copy number, because the CMA
   interval disagrees with the junctions (`curated/cn_segments.tsv`).
+
+## Latest results
+
+Test A on panel-v1.4 (2026-12-15), compared with panel-v1.3 event by event:
+[docs/literature_v14/README.md](literature_v14/README.md).

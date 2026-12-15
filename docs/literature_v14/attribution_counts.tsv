@@ -1,0 +1,10 @@
+track	group	events	called_A	tier1_A	called_B	tier1_B	called_C	tier1_C
+CN (v12rule)	all	63	38	32	38	32	39	35
+CN (v12rule)	dup_trp	26	24	21	24	21	26	24
+CN (v12rule)	other	37	14	11	14	11	13	11
+CN (v13)	all	63	40	34	40	34	39	35
+CN (v13)	dup_trp	26	26	23	26	23	26	24
+CN (v13)	other	37	14	11	14	11	13	11
+junction (main)	all	63	8	7	8	7	8	7
+junction (main)	dup_trp	26	0	0	0	0	0	0
+junction (main)	other	37	8	7	8	7	8	7
