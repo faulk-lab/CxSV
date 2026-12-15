@@ -1,20 +1,33 @@
-# Positive control: sample 3559 with a catalogue of planted CxSVs
+# Positive control: public host HG00318 with a catalogue of planted CxSVs
 
-The lab positive control is a real long-read genome (sample 3559, ONT R10.4.1,
-~39x) into which thirteen heterozygous structural rearrangements have been
-planted at known coordinates: ten complex SVs of different mechanisms, two
-simple SVs that must **not** be called complex, and one complex SV (E13) that is
-also planted in 3 of the regression's background genomes and must therefore
-come out **public**. It tests the whole patient path on real background
+The lab positive control is a real long-read genome into which thirteen
+heterozygous structural rearrangements are planted at known coordinates: ten
+complex SVs of different mechanisms, two simple SVs that must **not** be called
+complex, and one complex SV (E13) that is also planted in 3 of the regression's
+background genomes and must therefore come out **public**. Four published
+pathogenic structures (L01-L04, the literature add-ons) are spliced in for the
+whole-genome runs. The control tests the whole patient path on real background
 sequence and real host variation: calling, CxSV clustering and classification,
 breakpoint-level panel matching (a planted event must come out *private*, E13
-*public* with 3 carriers) and the private VCF.
+*public* with 3 carriers), scoring, tiers and the structural reconstruction.
 
-> **Data handling.** Sample 3559 is exempt (Chris Faulk, 2026-10-28), so
-> its derived tables may be shared like the public panel data. The CRAMs stay
-> on the lab NAS because of their size (~105 GB each); the repository holds the
-> generator code, `events.yaml`, the truth set and summary counts. CI runs the
-> fully synthetic test in `tests/synthetic/` instead.
+**Current host (since 2026-12-13): HG00318**, a public 1000 Genomes Project
+LRSC ONT R10.4.1 genome (EUR/FIN, female, 52.4x autosomal depth, single
+library, library QC pass, no relatives in the panel). HG00318 is itself a member
+of the background panel, so it is left out of panel matching when the control
+is scored (`panel_exclude_individuals: [HG00318]` plus the sheet
+`individual_id HG00318`; docs/SCORING.md section 6g). The earlier host,
+sample BOC_3559 (2026-10-28 to 2026-12-13), is kept as dated history below
+(section [History](#history-the-boc_3559-hosted-control-2026-10-28-to-2026-12-13)); its
+files stay on the NAS unchanged.
+
+> **Data handling.** The host reads are public (1kGP LRSC,
+> `1kGP_LRSC_ONT_CHM13/HG00318_PMDV_FINAL.haplotagged.bam`). The spliced control
+> CRAM (`/mnt/sargasso1/CxSV/datasets/pos_control_HG00318/release/`, ~58 GB with
+> all add-ons) holds only public host reads plus simulated reads, so it can be
+> shared on request or deposited. The repository holds the generator code,
+> `events.yaml`, the truth set and summary counts. CI runs the fully synthetic
+> test in `tests/synthetic/` instead.
 
 ![Planted events](figures/pos_control_events.png)
 
@@ -24,7 +37,9 @@ segments to scale, deleted segments hatched. Lower track(s): derivative
 haplotype(s), arrows pointing left are reverse-complemented. A segment keeps its
 letter and colour in every track; red triangles mark novel junctions (the truth
 set). Flanks are shortened; the two inter-chromosomal events are drawn
-schematically. E13 is the public spike-in (also in 3 panel genomes).*
+schematically. E13 is the public spike-in (also in 3 panel genomes). The drawing
+does not depend on the host.*
+
 
 ## The catalogue
 
@@ -63,44 +78,112 @@ event), so it never competes with the gene events in pathogenicity scoring
 (item 5): 6 segments over 35 kb, B deleted, C and E inverted, 4 junctions.
 Expected: a CxSV, **public with exactly 3 panel carriers**.
 
-## New host build: HG00318 (2026-12-13)
+## Current host: HG00318 (built 2026-12-13)
 
-Sample 3559's reads probably cannot be released, so the control was rebuilt on
-the public 1kGP LRSC R10 genome **HG00318** (EUR/FIN, female, single library,
-library QC pass, no relatives in the panel). HG00318 is itself a panel member, so
-it must be left out of panel matching when the control is scored. The rest of
-this document still describes the 3559 build, and the 3559 files stay in place
-unchanged.
-
-- **Unchanged:** the catalogue (E01-E12 `release/truth/events.yaml`, same hs1
-  coordinates), `build/` haplotypes (a fresh `build_haplotypes.py` rebuild is
-  byte-identical) and the truth files (identical checksums). E13 and L01-L04 builds
-  and truth, and the E13 reads of the background carriers HG00125/HG00111/HG00096,
-  are also unchanged.
-- **New:** host = the exact panel alignment
+- **Unchanged from the BOC_3559 build:** the catalogue (E01-E12
+  `release/truth/events.yaml`, same hs1 coordinates), the `build/` haplotypes (a
+  fresh `build_haplotypes.py` rebuild is byte-identical) and the truth files
+  (identical checksums). The E13 and L01-L04 builds and truth, and the E13 reads of
+  the background carriers HG00125/HG00111/HG00096, are also unchanged.
+- **Host:** the exact panel alignment
   `1kGP_LRSC_ONT_CHM13/HG00318_PMDV_FINAL.haplotagged.bam` (md5 `cd36c596...`;
-  minimap2 2.24-r1122 `-y -x map-ont -a --eqx -k 17`, hs1 contigs in natural
-  order, no `@RG`; 18,574,401 primary records and **no supplementary, secondary or
-  unmapped records**, with SA tags kept on primaries). The read model is
-  `train_read_model.py`, the scripted 3559 recipe (mean read 9,282 bp, N50 28,450,
-  identity 98.48%). Simulated reads, seed 318, come to local depth 45-59x per event.
-  The whole file carries `SM:pos_control_HG00318` (host `RG ID:HG00318`, simulated
-  `ID:sim`).
+  minimap2 2.24-r1122 `-y -x map-ont -a --eqx -k 17`, hs1 contigs in natural order,
+  no `@RG`; 18,574,401 primary records and **no supplementary, secondary or
+  unmapped records**, with SA tags kept on primaries).
+- **Read model:** `train_read_model.py`, the scripted form of the BOC_3559 recipe
+  (Badread 0.4.2; mean read 9,282 bp, N50 28,450, identity 98.48%; chimeras, junk,
+  random reads, glitches and adapters off). Simulated reads, seed 318, come to local
+  depth 45-59x per event. The whole file carries `SM:pos_control_HG00318` (host
+  `RG ID:HG00318`, simulated `ID:sim`).
 - **Splice:** 15,129 host reads removed, 12,487 simulated reads added; primaries
   18,574,401 -> 18,571,759 (checked). Spliced/host depth: median 1.04 over 1,501
-  bins (3559: 0.99). About 6% of host read bases sit in the supplementary
-  alignments that the host file lacks, so its primary-only depth reads low.
+  bins. About 6% of host read bases sit in the supplementary alignments that the
+  host file lacks, so its primary-only depth reads about 4% low against the
+  simulated reads, which keep all their alignments.
 - **Driver:** `tests/positive_control/build_pc_host.sh stage verify model splice
   check addons figures publish`. Release:
-  `/mnt/sargasso1/CxSV/datasets/pos_control_HG00318/` (`README.md`, `MD5SUMS`).
-  The lab drivers (`tests/lab/pos_control_*.sh`) still default to the 3559 CRAM.
-  Point `POS_CRAM`/`PC` at the new release when the control is re-run.
-- **Result against panel-v1.4 (2026-12-14; `docs/pc_hg00318_v14/README.md`).** Run with
-  `PC=... POS_CRAM=... PC_INDIVIDUAL=HG00318 PANEL_EXCLUDE=HG00318` (full genome) and `PC_INDIVIDUAL=HG00318`
-  (ten slices). Full genome: 16 Tier 1 loci, all in planted events (0 off-target), 87/87 junctions exact,
-  13/17 verdicts; L01 (*PLP1*) and L02 drop to Tier 2 (a copy-number boundary inside *PLP1* removes its
-  triplosensitivity points; a common host BND joins the L02 locus). Ten slices: 13/13 PASS, 41/41 exact,
-  rerun byte-identical.
+  `/mnt/sargasso1/CxSV/datasets/pos_control_HG00318/` (`README.md`, `MD5SUMS`;
+  CRAM 3.0 `release/pos_control_HG00318.hs1.minimap2.cram`, md5
+  `32c6b05993ce68a5e0624577bb6e5d93`).
+
+### Running the control on HG00318
+
+The lab drivers default to the BOC_3559 files, so set the host explicitly:
+
+```bash
+P=/mnt/sargasso1/CxSV/datasets/pos_control_HG00318
+# whole genome against a bundle's own panel release (host left out of panel matching)
+PC=$P POS_CRAM=$P/release/pos_control_HG00318.hs1.minimap2.cram PC_INDIVIDUAL=HG00318 PANEL_EXCLUDE=HG00318 \
+  ADDONS="$P/addons/E13 $P/addons/L01 $P/addons/L02 $P/addons/L03 $P/addons/L04" \
+  bash $B/repo/tests/lab/pos_control_full_genome.sh $B ~/scratch/pc_full 12
+# ten-slice regression (HG00318 is not among the sliced ONT 1kGP backgrounds: no exclusion needed)
+CORES=8 RERUN=1 PC=$P POS_CRAM=$P/release/pos_control_HG00318.hs1.minimap2.cram PC_INDIVIDUAL=HG00318 \
+  bash tests/lab/pos_control_regression.sh ~/scratch/pc_regression 10
+```
+
+Exact commands of the recorded runs: `calibration/pc_hg00318_v14/commands_pos_control.sh`
+and `calibration/gene_dosage_runs/freya_chain.sh`.
+
+### Current result: panel-v1.4, fixed bundle `cxsv-bundle-20261214-1d7222b69ccd` (2026-12-15)
+
+Bundle from main `1d7222b` (gene dosage over runs of adjacent copy-number segments,
+docs/SCORING.md section 6h), panel-v1.4 release `cxsv-panel-20261213-aa64baf08272`
+(1,560 genomes; 1,559 used after the host exclusion), validated 20/20. Record:
+`/mnt/sargasso1/CxSV/patient_test_runs/dosage_fix_v14_20261215/control/`
+(README, MD5SUMS); repository summary `calibration/gene_dosage_runs/README.md`.
+
+| | HG00318, panel-v1.4, fixed bundle |
+|---|---|
+| loci (Tier 1 / Tier 2 / Tier 3 / Benign_likely) | 1,234 (17 / 11 / 25 / 1,181) |
+| off-target Tier 1 | 0 |
+| planted junctions exact / partial / missed | 87 / 0 / 0 |
+| complex events called (E01-E10, E13, L01-L04) | 15 / 15 |
+| designed high-priority events at Tier 1 (E01-E09, L01-L04) | 12 / 13 (L02 Tier 2, 0.97) |
+| *PLP1* DUP-TRP/INV-DUP (L01) | 1.72, Tier 1 (gene dosage +1.00) |
+| reconstruction vs truth (Tier 1 loci) | 17 loci, 14 exact |
+| ten-slice regression (E01-E13) | 13/13 PASS, 41/41 junctions exact, rerun byte-identical |
+
+**L02 (17p13.3 DEL-INV-DEL) is Tier 2 on this host, 0.97.** A common HG00318
+breakend pair (chr1:2,298,945-chr17:2,667,166; 122 panel carriers) lies 32 kb from
+the event and joins its locus through the 50 kb clustering. The locus therefore
+has a junction seen in the panel and becomes `shared_junctions`, which removes the
++0.24 privacy points the event had on BOC_3559. This is real host background, not
+a simulation artefact, and the event is reported as found at Tier 2.
+
+**L01 history.** On the panel-v1.4 bundle before the gene-dosage fix (`39988f3`,
+2026-12-14) L01 scored 0.72 (Tier 2): at 52x the copy-number track resolved the
+nested 4-copy segment, and its boundary fell inside *PLP1*, so the gene spanned
+two adjacent gained segments and the old whole-gene test (one segment) gave no
+triplosensitivity points. The fix (PR #69) evaluates gene dosage over runs of
+adjacent same-direction segments; no healthy LOFO tier changed
+(docs/SCORING.md 6h).
+
+Comparison with the BOC_3559 control on panel-v1.3 (manuscript draft 0.5):
+
+![BOC_3559 on panel-v1.3 vs HG00318 on panel-v1.4 (fixed bundle)](figures/pc_hg00318_v14/pc_hosts_3559v13_hg00318v14fix.png)
+
+*Figure: best-locus points per planted event, BOC_3559 host on panel-v1.3 (bundle 718df79, open)
+and HG00318 host on panel-v1.4 (fixed bundle 1d7222b, filled); dashed lines are the Tier 2 (0.5)
+and Tier 1 (0.99) thresholds; n = 1 genome per host. (b) per-event checks from
+`score_pos_control.py`. Made by `tests/positive_control/compare_pos_control_hosts.py`
+(command in `calibration/pc_hg00318_v14/commands_pos_control.sh`, step 5).*
+
+The unfixed panel-v1.4 run (16 / 12 / 25 / 1,181; 11/13 designed events at Tier 1)
+and its per-event tables are in [pc_hg00318_v14/README.md](pc_hg00318_v14/README.md).
+
+---
+
+## History: the BOC_3559-hosted control (2026-10-28 to 2026-12-13)
+
+Everything below this line documents the first host, sample BOC_3559 (ONT
+R10.4.1, ~39x; one of the nine monkey_meth test genomes), and the results
+obtained with it on panels v1.0-v1.3. These sections are dated records and are
+not updated. The BOC_3559 release
+(`/mnt/sargasso1/CxSV/datasets/pos_control/`) stays in place, and the lab
+drivers still default to it. The BOC_3559 reads are probably not releasable,
+which is why the host was replaced. Sample BOC_3559 is exempt (Chris Faulk,
+2026-10-28), so its derived tables may be shared like the public panel data.
+
 
 ## How it is built
 

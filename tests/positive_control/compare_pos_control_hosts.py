@@ -220,7 +220,7 @@ def main():
     ax.set_title(a.title, loc="left")
     ax.legend(handles=[Line2D([], [], marker="o", ls="", mfc="white", mec=c_old, mew=1.3, label=a.old_label),
                        Line2D([], [], marker="o", ls="", color=c_new, label=a.new_label)],
-              loc="lower right", frameon=False)
+              loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2, frameon=False)
 
     names = ["called as expected", "class as expected", "panel status as expected", "tier as expected"]
     short = ["called", "class", "status", "tier"]

@@ -71,7 +71,27 @@ the accepted layout) plus one page per started group of `reconstruction_panels_p
 (2) panels: `clinician_report.page_limit()`. The script measures both and warns in the log
 when over; the synthetic end-to-end check enforces it.
 
-## Validation (positive control, panel-v1.3 bundle 718df79 run outputs)
+## Validation on the current control (HG00318, panel-v1.4, fixed bundle 1d7222b; 2026-12-15)
+
+`recon_vs_truth.py` on the whole-genome HG00318 control run
+(`/mnt/sargasso1/CxSV/patient_test_runs/dosage_fix_v14_20261215/control/full_genome/recon_vs_truth/`;
+host left out of panel matching, docs/POSITIVE_CONTROL.md): 17 Tier 1 loci.
+
+| outcome | loci | events |
+|---|---|---|
+| drawn derivative = truth (segment order and orientation) | 14 | E01, E02, E04, E05, E06, E07 (2), E08 (3), E09, L01, L04 (2) |
+| truth among the equally consistent alternatives listed | 1 | E03 |
+| mismatch | 0 | |
+| no truth derivative (L03 windowed chromothripsis fragments) | 2 | L03 |
+
+Seven of the 14 exact loci are flagged ambiguous (E01 and L01, 4 equivalent orders each;
+E06, 2; the three E08 loci, whose chromoplexy junctions fall in separate loci). L02 is
+Tier 2 on this host (a common host breakend joins its locus; docs/POSITIVE_CONTROL.md), so
+it has no reconstruction panel; on BOC_3559 it was drawn exactly. The first panel-v1.4 run
+(bundle 39988f3) had 16 Tier 1 loci and 13 exact; the difference is L01, which reaches
+Tier 1 only with the gene-dosage fix.
+
+## Validation (positive control, panel-v1.3 bundle 718df79 run outputs; BOC_3559 host, dated record)
 
 `tests/positive_control/recon_vs_truth.py --run <pos_control run> --truth events.yaml --truth addons/L0*/addon.yaml`:
 the 16 Tier 1 loci of the PC run, 14 of them on planted events with a truth derivative
