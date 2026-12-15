@@ -305,6 +305,14 @@ genomes.
 
 ### Positive control (`tests/lab/pos_control_regression.sh`, fresh workdir, `RERUN=1`)
 
+> **Current control (since 2026-12-13): host HG00318.** The runs in this subsection used the
+> first host, BOC_3559, and are kept as dated records. Current result (panel-v1.4, fixed bundle
+> `cxsv-bundle-20261214-1d7222b69ccd`, HG00318 left out of panel matching, section 6g): 1,234 loci,
+> 17 Tier 1 / 11 Tier 2 / 25 Tier 3 / 1,181 Benign_likely, 0 off-target Tier 1, 87/87 junctions
+> exact, 12 of 13 designed high-priority events at Tier 1 (L02 Tier 2, 0.97, through a common host
+> breakend 32 kb away); ten-slice regression 13/13 PASS, 41/41 exact. Details:
+> [POSITIVE_CONTROL.md](POSITIVE_CONTROL.md), section "Current host: HG00318".
+
 Run 2026-10-29 on freya: workdir `/home/minknow/scratch/cxsv_item5_regression`,
 10 ONT backgrounds, 16 regions (34.4 Mb), panel rebuilt with the new
 fingerprint. Release `TEST-posctrl-slices-20261028-cd7e1d194cd4` (test). The

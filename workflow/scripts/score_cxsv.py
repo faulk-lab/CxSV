@@ -731,7 +731,7 @@ def sample_qc_section(SX, dn, loci, P):
 def write_report(a, P, loci, SX, qc=None, dn=None):
     sex_note = SX["note"] if isinstance(SX, dict) else str(SX)
     L = []
-    L.append(f"# CxSV score report: {a.sample}\n")
+    L.append(f"# Skein score report: {a.sample}\n")
     L.append("Explicit points system modelled on ACMG/ClinGen CNV scoring plus computed chromothripsis "
              "criteria 1, 2, 5, 7 and 8 (docs/SCORING.md). **Every threshold and weight is an operational, "
              "cohort-specific choice, not a validated cutoff.** This report is research output for review by "

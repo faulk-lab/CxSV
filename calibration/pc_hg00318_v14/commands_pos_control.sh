@@ -37,3 +37,14 @@ python code/compare_pos_control_hosts.py --old <0.5 source_data/positive_control
   --title "11 of 13 designed Tier 1 events stay Tier 1 on HG00318" --out comparison/pc_hosts_v13_v14
 python code/compare_regression_hosts.py docs/POSITIVE_CONTROL.md regression/score.events.tsv HG00318 \
   comparison/regression_10slice_3559_vs_HG00318
+
+# 5. comparison with the BOC_3559 control after the gene-dosage fix (2026-12-15; local; new = full-genome
+#    score.events.tsv + cxsv_scores.tsv of patient_test_runs/dosage_fix_v14_20261215/control/full_genome;
+#    replace BEDs as in step 4). Figure in docs/figures/pc_hg00318_v14/, tables in docs/pc_hg00318_v14/.
+python tests/positive_control/compare_pos_control_hosts.py --old <0.5 source_data/positive_control> --old-label "BOC_3559, v1.3" \
+  --new <fixed full_genome score + scoring tables> --new-label "HG00318, v1.4 (fixed bundle)" \
+  --replace-bed $P/release/truth/replace_all.bed $(for a in E13 L01 L02 L03 L04; do echo --replace-bed $A/$a/reads/$a.replace.bed; done) \
+  --runtime-old 6122 --runtime-new 6200 \
+  --host-old "host depth, autosomes (x)=~39;read N50 (bp)=12,836;mean read identity (%)=98.09;panel=v1.3, 1,582 individuals" \
+  --host-new "host depth, autosomes (x)=52.4;read N50 (bp)=28,450;mean read identity (%)=98.48;panel=v1.4, 1,559 of 1,560 used" \
+  --title "12 of 13 designed Tier 1 events reach Tier 1 on HG00318" --out docs/figures/pc_hg00318_v14/pc_hosts_3559v13_hg00318v14fix

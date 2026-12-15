@@ -1,5 +1,11 @@
 # Positive control on HG00318 and nine test genomes against panel-v1.4 (2026-12-14)
 
+> **Superseded result (2026-12-15).** These runs used the first panel-v1.4 bundle (39988f3). The
+> gene-dosage fix (PR #69) changes only L01 (0.72 Tier 2 -> 1.72 Tier 1); the current numbers
+> (17 Tier 1, 12 of 13 designed events at Tier 1) are in docs/POSITIVE_CONTROL.md, with the
+> comparison figure `docs/figures/pc_hg00318_v14/pc_hosts_3559v13_hg00318v14fix.png` and tables
+> `pc_hosts_3559v13_hg00318v14fix.*` in this folder.
+
 Validation runs of the panel-v1.4 bundle `cxsv-bundle-20261214-39988f364cd3` (untagged; patients stay on 718df79).
 Full records (outputs, logs, MD5SUMS) are on the NAS:
 

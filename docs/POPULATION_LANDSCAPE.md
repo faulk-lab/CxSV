@@ -7,7 +7,7 @@ Supplementary Tables S8-S17). Part B, the short- vs long-read detection comparis
 
 ## Purpose
 
-A descriptive, population-scale characterisation of complex structural variants in the CxSV background
+A descriptive, population-scale characterisation of complex structural variants in the Skein background
 panel: 1,619 long-read libraries from 1,582 1kGP individuals (ONT 1kGP-1019, LRSC ONT R9/R10, PacBio
 HiFi), aligned to T2T-CHM13v2 (hs1). The module is analysis-only and is not part of the calling
 fingerprint; it never changes a panel release or a patient bundle.

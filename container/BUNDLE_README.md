@@ -1,6 +1,6 @@
-# CxSV offline bundle @BUNDLE_ID@
+# Skein offline bundle @BUNDLE_ID@
 
-Everything needed to run the CxSV patient scorer (and, if needed, the panel
+Everything needed to run the Skein patient scorer (and, if needed, the panel
 builder) on a machine with **no network access**. Nothing outside this
 directory is used. Built by `scripts/make_bundle.sh` from commit
 `@COMMIT@` of https://github.com/faulk-lab/CxSV; full documentation is in

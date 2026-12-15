@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# run_pipeline.sh — run the CxSV panel builder or the patient scorer
+# run_pipeline.sh — run the Skein panel builder or the patient scorer
 # =============================================================================
 # Usage:
 #   bash scripts/run_pipeline.sh panel   [--extra-config FILE] [--resume] [--dry-run]

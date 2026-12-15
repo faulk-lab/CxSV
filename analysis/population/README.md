@@ -1,7 +1,7 @@
 # analysis/population — population landscape of long-read CxSVs
 
 Descriptive, population-scale characterisation of the complex structural
-variants (CxSVs) in the CxSV background panel (1,619 long-read libraries,
+variants (CxSVs) in the Skein background panel (1,619 long-read libraries,
 1,582 1kGP individuals).  This is **Part A** (complete 2026-11-29); the short-read vs long-read
 detection comparison (Part B) is held and will plug into the same
 junction-site tables.

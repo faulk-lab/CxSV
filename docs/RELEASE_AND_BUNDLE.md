@@ -23,12 +23,20 @@ network, from material whose origin can be checked. This document defines:
    with that commit's calling fingerprint. **After every patient run, check the sex call**
    (section 5).
    6a–6c below are the earlier bundles.
-   **Candidate, not deployed (2026-12-14):** panel-v1.4 release `cxsv-panel-20261213-aa64baf08272`
+   **Candidate, not deployed (2026-12-15):** panel-v1.4 release `cxsv-panel-20261213-aa64baf08272`
    (one genome per individual, library-QC-flagged genomes removed: 1,560 genomes; same calling
-   fingerprint as panel-v1.3; untagged, not finalized) and bundle
-   `cxsv-bundle-20261214-39988f364cd3` (main 39988f3). Record:
-   [panel_v1.4/README.md](panel_v1.4/README.md). Patients stay on 718df799a826 until the PI
-   approves a tag and a switch.
+   fingerprint as panel-v1.3; untagged, not finalized). The **current validated candidate bundle is
+   `cxsv-bundle-20261214-1d7222b69ccd`** (main 1d7222b: gene dosage over runs of adjacent copy-number
+   segments, docs/SCORING.md 6h; MANIFEST.sha256 sha256 `57dd9b11669a…`; `validate_bundle.sh` 20 PASS,
+   0 FAIL; HG01868 0 / 4 / 26 / 1,047). Record:
+   `/mnt/sargasso1/CxSV/patient_test_runs/dosage_fix_v14_20261215/README.md` and
+   [../calibration/gene_dosage_runs/README.md](../calibration/gene_dosage_runs/README.md). It
+   supersedes the first panel-v1.4 bundle `cxsv-bundle-20261214-39988f364cd3` (main 39988f3; record
+   [panel_v1.4/README.md](panel_v1.4/README.md) section 8), which is kept until the PI decides on
+   deletion. Patients stay on 718df799a826 until the PI approves a tag and a switch.
+   **Positive control:** since 2026-12-13 the bundles are checked with the HG00318-hosted control
+   (`PC_INDIVIDUAL=HG00318 PANEL_EXCLUDE=HG00318`; [POSITIVE_CONTROL.md](POSITIVE_CONTROL.md)); the
+   positive-control results in the dated records 6a-6-v1.2 below used the BOC_3559 host.
 
 ## 1. Panel release
 
@@ -422,7 +430,7 @@ Inside the container, for every process (small fixes 2026-11):
 `tests/lab/check_container_env.sh BUNDLE WORKDIR` checks both settings under
 Singularity and Docker.
 
-**Patient runs with the current bundle** (`cxsv-bundle-20261109-84d380e08cc4`, panel-v1.2):
+**Patient runs with the current bundle** (`cxsv-bundle-20261113-718df799a826`, panel-v1.3; this line named the panel-v1.2 bundle `84d380e08cc4` until 2026-12-15):
 `verify-bundle`, `verify-release`, `patient`, then the sex-call check below for every sample.
 
 **After every patient run (interim, panel-v1.2 bundles):** read `cn/stats.json`
