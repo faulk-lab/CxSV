@@ -1,11 +1,13 @@
 # panel-v1.4: one genome per individual, library-QC-flagged genomes removed
 
-Status (2026-12-14): release `cxsv-panel-20261213-aa64baf08272` built and VERIFIED
-(section 5), compared with panel-v1.3 (section 6), healthy calibration 0.1705 Tier 1 per
-genome (section 7), first bundle `cxsv-bundle-20261214-39988f364cd3` (section 8; superseded by
-`cxsv-bundle-20261214-1d7222b69ccd` and deleted 2026-12-15). **Not tagged,
-not finalized, no deployment switch**: the PI approves tags and patient switches. Patients stay on `cxsv-bundle-20261113-718df799a826`
-(panel-v1.3).
+Status (2026-12-15): **tagged `panel-v1.4`, release finalized, patients switched** (section 9).
+Release `cxsv-panel-20261213-aa64baf08272` built and VERIFIED (section 5), compared with
+panel-v1.3 (section 6), healthy calibration 0.1705 Tier 1 per genome (section 7), first bundle
+`cxsv-bundle-20261214-39988f364cd3` (section 8; superseded by `cxsv-bundle-20261214-1d7222b69ccd`
+and deleted 2026-12-15). With PI approval (2026-12-15) the annotated tag `panel-v1.4` was put on
+main cbe4ac1, the release was finalized, and the patient bundle
+**`cxsv-bundle-20261215-cbe4ac1ec748`** was built from the tag, validated and deployed. Rollback:
+`cxsv-bundle-20261113-718df799a826` (panel-v1.3).
 
 PI decision 2026-12-13 (comments on manuscript draft 0.5): rebuild the background panel
 first, with one genome per individual (the highest-depth run) and library-QC-flagged
@@ -326,5 +328,96 @@ scores, quarantine table and clinician report, `bundle.json`, `bundle.env`, MD5S
 counts as on panel-v1.3 (bundle 9a10f01e67a7). The release check record shows fingerprint
 `aa64baf08272` for run and panel (compatible).
 
-Patients stay on `cxsv-bundle-20261113-718df799a826` (rollback 84d380e08cc4). Tagging
-panel-v1.4, finalizing the release and switching patients are PI decisions.
+At the time (2026-12-14) patients stayed on `cxsv-bundle-20261113-718df799a826` (rollback
+84d380e08cc4). The tag, the finalized release and the patient switch followed on 2026-12-15
+(section 9).
+
+## 9. Tag, finalized release, tagged bundle and patient switch (2026-12-15)
+
+PI approval 2026-12-15: tag panel-v1.4 and switch patients to the panel-v1.4 bundle with the
+gene-dosage fix. The procedure is the one used for panel-v1.3 ([panel_v1.3/README.md](../panel_v1.3/README.md)
+section 6). Scripts: [calibration/panel_v14_tag/](../../calibration/panel_v14_tag/README.md); run record
+`/mnt/sargasso1/CxSV/patient_test_runs/panel_v14_tag_20261215/` (README, MD5SUMS).
+
+**Tag commit.** The patient bundle must carry the current report code, so the tag is on main
+`cbe4ac1` (PR #72 merge). It descends from the release source `39988f3`. The 17 calling-code files
+(`cxsv_fingerprint.CALLING_CODE`) and `config/calling.yaml` are identical between the two (18 paths).
+Between the validated bundle commit `1d7222b` and `cbe4ac1` the code changes are text only: the
+Skein name in the score-report and clinician-report titles and the PDF author (PR #71), plus comments
+in `scripts/run_pipeline.sh`. The container inputs (Dockerfile, conda and pip locks) are unchanged.
+
+**Tag (PI).** Annotated tag `panel-v1.4`, object `308b674128213a3cda26ed9e6b417071c3a78256`, on
+`cbe4ac1ec7484b3d560533d27f1632d913c3d8af` (tagger Chris Faulk). The message records the release id,
+source commit 39988f3, the calling fingerprint, the descendant relation and the PI approval of
+2026-12-15 (`calibration/panel_v14_tag/tag_message.txt`).
+
+**Finalize.** `write_release_metadata.py --finalise … --git-tag panel-v1.4 --allow-descendant-tag`.
+`source.commit` stays 39988f3; `source.git_tag_commit` cbe4ac1 and `source.git_tag_relation` are
+recorded; `finalised_utc` 2026-12-15T18:40:58Z. Only the `release.json` row of the manifest changed:
+manifest sha256 `6f3558f6…` → `7ca28089ba13929f7a1ae1891cdcb50c8959d797fd9e0838f2634602e31dfb92`;
+`release.json` sha256 `7168cdf6921017d7ec4548f5c88032a272e01ce254f1243cb004031f89eea024`; 1,581 files
+VERIFIED (`provenance/verify_panel_release_final.txt`). Pre-finalize copies:
+`build/panel-v1.4/provenance/pre_finalise/`.
+
+**Tagged bundle.** `make_bundle.sh bundle --commit panel-v1.4` from a freya clone at the tag (93 s).
+
+| | |
+|---|---|
+| bundle | `/mnt/sargasso1/CxSV/bundles/cxsv-bundle-20261215-cbe4ac1ec748` |
+| size | 10,482,663,985 bytes; 2,381 files in `MANIFEST.sha256` (sha256 `036ca8f230e4b2b16c34b1b10d8012b06b3a07c47902187fc231776f6b4c09f5`) |
+| image | `cxsv-pipeline:ddfe0617e229` reused, SIF `b1aed2bb…` |
+| `bundle.json` | `source.git_tag` `panel-v1.4` (object `308b6741…`); `panel_release.git_tag` `panel-v1.4`, `finalised_utc` 2026-12-15T18:40:58Z, `release_manifest_sha256` `7ca28089…`, `release_json_sha256` `7168cdf6…` |
+| checks | `run_cxsv.sh verify-bundle`: all 2,381 files verified; `verify-release`: VERIFIED; the embedded `release.json` and `release_manifest.tsv` are byte-identical to the finalized release |
+| vs the validated untagged bundle `1d7222b69ccd` | 2,345 of 2,370 shared manifest rows identical, 11 files new (repository files added by PRs #70-#72). The 25 differing rows are `bundle.json`, `bundle.env` and `README.md` (bundle id, tag fields), the embedded `release.json` and `release_manifest.tsv` (finalized), `source/` (archive and git bundle of the new commit), the `__pycache__` bytecode file (ROADMAP item 19 note) and 17 `repo/` files changed between 1d7222b and cbe4ac1 (docs, records, the Skein strings). The image, reference, resources, catalogues, literature set and every other release file are byte-identical. |
+
+**Validation** (`validate_bundle.sh`, CORES=16, STANDIN_RUN=standin_HG01868, stand-in copied to
+freya scratch and checked against its `.sha256`; 9,516 s, run alongside the positive control):
+**20 PASS, 0 FAIL**. Records: `/mnt/sargasso1/CxSV/build/panel-v1.4/validation_cxsv-bundle-20261215-cbe4ac1ec748/`.
+
+| check | result |
+|---|---|
+| 1 bundle integrity | PASS (197 s) |
+| 2 release integrity | PASS |
+| 3 network off (Singularity, Docker, both controls) | PASS (4) |
+| 4 offline Singularity run | PASS (3,236 s) |
+| 5 offline Docker run | PASS (3,021 s) |
+| 6 run outside the bundle (repo + conda) | PASS (2,679 s) |
+| 7 records identical (4 vs 6, 5 vs 6) | PASS: 87 files, 79 identical, 4 after path normalization, 4 run-record, 0 unexpected |
+| 8 tampered release refused (byte, extra file) | PASS (2) |
+| 9 literature set shipped (lit-v1.0) | PASS (3) |
+| 10 locus ids well-formed; quarantine table | PASS (2,155 ids in each run, 0 malformed; 0 quarantined) |
+
+**Post-tag checks against the untagged bundle `1d7222b69ccd`** (`compare_post_tag.py`):
+
+| run | result |
+|---|---|
+| HG01868 (stand-in) | `cxsv_scores.tsv` byte-identical in all three runs and to the 1d7222b run: **0 Tier 1 / 4 Tier 2 / 26 Tier 3 / 1,047 Benign_likely**; `quarantined_loci.tsv` identical. The clinician report differs only in the title (Skein) and the bundle id / code commit; 2 pages. |
+| HG00318 positive control, whole genome (12 cores, 7,561 s; `PC_INDIVIDUAL=HG00318`, `PANEL_EXCLUDE=HG00318`, E13 + L01-L04 re-spliced) | `cxsv_scores.tsv` byte-identical: 1,234 loci, **17 / 11 / 25 / 1,181**, 0 loci with a changed score or tier; L01 *PLP1* **1.72, Tier 1**; 87/87 junctions exact; `score.txt`, `score.events.tsv`, `score.junctions.tsv`, `score.offtarget.tsv`, `junctions.tsv`, `cxsv_panel_status.tsv`, `cn/segments.tsv`, `cn/cn_loci.tsv`, `cn/stats.json`, `cxsv_score_features.tsv` and `recon_vs_truth.tsv`/`.json` identical. 116 of 152 shared files are byte-identical. Of the other 36, the caller and CxSV VCF bodies are identical (headers differ in date and command line), logs and run records differ in dates, paths and the finalized manifest sha256, the score report differs in the Skein title and the manifest sha256, the PDFs (plots, reports) carry their creation date, and the clinician report also shows the Skein title and the bundle id. One line of `pos_control.tier1_reconstruction.tsv` lists a junction's type labels in a different order ("INV/DUP" vs "DUP/INV"): `_type_note` in `workflow/lib/cxsv_recon.py` joins a Python set, so the order follows string-hash randomization (text only; follow-up: `sorted()`). |
+
+**Patient switch.** The current patient configuration is now:
+
+| | |
+|---|---|
+| bundle | `/mnt/sargasso1/CxSV/bundles/cxsv-bundle-20261215-cbe4ac1ec748` (tag `panel-v1.4`, commit cbe4ac1) |
+| panel release | `cxsv-panel-20261213-aa64baf08272` (panel-v1.4, finalized), embedded in the bundle |
+| replaces | `cxsv-bundle-20261113-718df799a826` (panel-v1.3), kept as the rollback |
+| new for patients | panel-v1.4 (1,560 genomes, one per individual, library-QC-flagged genomes removed); gene dosage over runs of adjacent copy-number segments (SCORING.md 6h); reconstruction panels and long-list fixes (PRs #57, #59, #60); `panel_exclude_individuals` (empty for patients); Skein report titles |
+
+Patient-run instructions are unchanged (RELEASE_AND_BUNDLE.md section 5): `run_cxsv.sh verify-bundle`,
+`run_cxsv.sh verify-release`, then `run_cxsv.sh patient …`; read the sex call and the quarantine line in
+the report.
+
+**Deposit copy refreshed.** `/mnt/sargasso1/CxSV/deposits/CxSV_background-panel-v1.4_cxsv-panel-20261213-aa64baf08272/data/`
+now holds the finalized `release.json` and `release_manifest.tsv`. Its MD5SUMS was regenerated from the
+finalized release (1,582 files; only those two lines changed), `md5sum -c` passes, the copy verifies
+against the finalized manifest, and the README states the tag, the tag commit and the finalization.
+
+Bundles on the NAS (none deleted; deletion needs PI approval):
+
+| bundle | role | bytes |
+|---|---|---|
+| cxsv-bundle-20261215-cbe4ac1ec748 | **current patient bundle** (tag panel-v1.4) | 10,482,663,985 |
+| cxsv-bundle-20261113-718df799a826 | rollback (tag panel-v1.3) | 10,600,573,455 |
+| cxsv-bundle-20261214-1d7222b69ccd | superseded: validated untagged panel-v1.4 bundle (gene-dosage fix) | 10,481,901,457 |
+| cxsv-bundle-20261212-9a10f01e67a7 | superseded: report-only panel-v1.3 bundle, never deployed (ROADMAP item 20) | 10,601,783,819 |
+| cxsv-bundle-20261109-84d380e08cc4 | superseded: former rollback (tag panel-v1.2) | 10,577,419,887 |
