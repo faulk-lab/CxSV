@@ -134,6 +134,11 @@ docs/SCORING.md section 6h), panel-v1.4 release `cxsv-panel-20261213-aa64baf0827
 `/mnt/sargasso1/CxSV/patient_test_runs/dosage_fix_v14_20261215/control/`
 (README, MD5SUMS); repository summary `calibration/gene_dosage_runs/README.md`.
 
+**Tagged bundle (2026-12-15).** Through the deployed patient bundle `cxsv-bundle-20261215-cbe4ac1ec748`
+(tag `panel-v1.4`, finalized release) the whole-genome control gives a byte-identical `cxsv_scores.tsv`
+(same tiers, scores and loci as below); only report titles (Skein), bundle ids, dates and paths differ
+([panel_v1.4/README.md](panel_v1.4/README.md) section 9).
+
 | | HG00318, panel-v1.4, fixed bundle |
 |---|---|
 | loci (Tier 1 / Tier 2 / Tier 3 / Benign_likely) | 1,234 (17 / 11 / 25 / 1,181) |

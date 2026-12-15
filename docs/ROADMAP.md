@@ -8,6 +8,9 @@ de-identified genomes (item 17); item 16 extended with the test-run findings; bu
 panel-v1.3: [docs/PLAN_panel_v1.3.md](PLAN_panel_v1.3.md) (decision 19).*
 *Updated 2026-11-13: panel-v1.3 tagged, release finalised and deployed for patients (item 16;
 decisions 21, 22); v1.4 calling items 18 and 19.*
+*Updated 2026-12-15: panel-v1.4 (one genome per individual, library-QC-flagged genomes removed;
+same calling fingerprint) tagged on main cbe4ac1, release finalized and deployed for patients
+(decision 23); item 20 resolved by the switch; calling items 18 and 19 still queued.*
 
 Goal (unchanged): separate **public** CxSVs, seen in a background panel of
 presumed-healthy long-read genomes, from **private** CxSVs in a patient. Then
@@ -177,6 +180,20 @@ Each item below has a recommendation; nothing in it starts until the PI says so.
     code (`--allow-descendant-tag`, PR #55). **panel-v1.3 tagged on 718df79, release finalised and
     patients switched 2026-11-13** to `cxsv-bundle-20261113-718df799a826`; rollback
     `cxsv-bundle-20261109-84d380e08cc4` ([panel_v1.3/README.md](panel_v1.3/README.md) section 6).
+23. **panel-v1.4 tag and patient switch (decided 2026-12-15).** PI decisions 2026-12-13 (rebuild the
+    background panel with one genome per individual and library-QC-flagged genomes removed;
+    [panel_v1.4/README.md](panel_v1.4/README.md)) and 2026-12-15 (fix gene dosage over copy-number runs,
+    PR #69; then tag panel-v1.4 and switch patients). Done 2026-12-15: annotated tag `panel-v1.4`
+    (object 308b6741) on main cbe4ac1, which descends from the release source 39988f3 with identical
+    calling code and carries the gene-dosage fix and the Skein report titles; release
+    `cxsv-panel-20261213-aa64baf08272` finalized with `--allow-descendant-tag` (manifest `7ca28089…`);
+    patient bundle `cxsv-bundle-20261215-cbe4ac1ec748` built from the tag, validated 20/20, HG01868
+    (0 / 4 / 26 / 1,047) and the HG00318 positive control (17 Tier 1, L01 1.72) identical in scores to the
+    untagged bundle 1d7222b69ccd. **Patients switched 2026-12-15** to `cxsv-bundle-20261215-cbe4ac1ec748`;
+    rollback `cxsv-bundle-20261113-718df799a826` ([panel_v1.4/README.md](panel_v1.4/README.md) section 9).
+    Superseded bundles awaiting a PI deletion decision: `1d7222b69ccd`, `9a10f01e67a7`, `84d380e08cc4`
+    (about 31.7 GB together). panel-v1.4 keeps the panel-v1.3 calling fingerprint, so calling items 18
+    and 19 remain queued for the next calling release.
 
 ---
 
@@ -204,6 +221,7 @@ Each item below has a recommendation; nothing in it starts until the PI says so.
 | 17 | Test run on nine de-identified genomes (monkey_meth children's blood) with clinician-style reports | **done 2026-11-11**: 9/9 offline runs with the tagged v1.2 bundle; 2 Tier 1 in 9 genomes (0.22 per genome; R10 healthy expectation 0.247): private *NF1* deletion (BOC_4433, needs confirmation) and a public *BRSK2* locus (scoring weakness, item 16 e) | below; NAS `patient_test_runs/monkeymeth_20261110/` |
 | 18 | Sniffles2 PAR BND mate contig `chrN` reaches junction tables and locus ids | **scorer quarantine done 2026-11-13** (PR #53, decision 21): such loci removed or their chrN junctions dropped, 0 LOFO Tier 1 affected; **calling fix queued for v1.4** (266 panel junction sites, 18 panel loci) | below, docs/panel_v1.3/README.md |
 | 19 | Contig-end off-by-one: BND window not clamped to the contig (end = length + 1) | **v1.4 calling item** (decision 22): 24 panel loci in panel-v1.2-r2 and panel-v1.3, never Tier 1; tolerated by validation check 10 for v1.3 (PR #54) | below |
+| – | panel-v1.4: one genome per individual, library-QC-flagged genomes removed; gene dosage over copy-number runs | **tagged and deployed 2026-12-15** (decision 23): tag `panel-v1.4` on cbe4ac1, release `cxsv-panel-20261213-aa64baf08272` finalized, healthy Tier 1 0.1705 per genome; patient bundle `cxsv-bundle-20261215-cbe4ac1ec748` (20/20); rollback `718df799a826` | docs/panel_v1.4/README.md |
 
 ---
 
@@ -456,7 +474,14 @@ per fix, each with a test. None changes the calling fingerprint
 
 ## Queued
 
-### 20. Report-only bundle 9a10f01 — built and validated 2026-12-12; patient switch awaits the PI
+### 20. Report-only bundle 9a10f01 — built and validated 2026-12-12; superseded 2026-12-15
+
+**Resolved 2026-12-15 (decision 23):** the reconstruction panels (#57) and the long-list fixes (#59, #60)
+reached patients with the tagged panel-v1.4 bundle `cxsv-bundle-20261215-cbe4ac1ec748`, so (a) is moot and
+9a10f01e67a7 is superseded (kept until the PI decides on deletion). (b) and (c) stay open. Small follow-up
+found in the post-tag check: `_type_note` in `workflow/lib/cxsv_recon.py` joins a set of caller type labels
+(`'/'.join(v)`), so their order ("INV/DUP" or "DUP/INV") can change between runs; sort them (text only,
+no score effect).
 
 `cxsv-bundle-20261212-9a10f01e67a7` (panel-v1.3 release, same image) adds the reconstruction panels (#57) and
 the long-list fixes (#59, #60) for patients. It passed validate_bundle.sh 1-10, and HG01868 is unchanged

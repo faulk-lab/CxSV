@@ -1,0 +1,12 @@
+panel-v1.4
+
+Panel release cxsv-panel-20261213-aa64baf08272 (release source commit 39988f364cd3bd4e29ba56511e021aeb23a660f8).
+1,560 genomes: one genome per individual (highest-depth run), library-QC-flagged genomes removed.
+Calling fingerprint aa64baf08272fc45a730a54ac19e706cf804abbe8d884199e5d97dc0dac60533 (same as panel-v1.3).
+This tag is on cbe4ac1 (main), which descends from the release source 39988f3; the calling code and
+config/calling.yaml are identical (18 paths), so the release is finalized with
+write_release_metadata.py --allow-descendant-tag (PR #55). The tag commit adds the gene-dosage run rule
+(PR #69, validated as cxsv-bundle-20261214-1d7222b69ccd) and the Skein report header (PR #71; text only).
+
+PI approval (Christopher Faulk) 2026-12-15: tag panel-v1.4, finalize the release and switch patients to the
+panel-v1.4 bundle; rollback cxsv-bundle-20261113-718df799a826 (panel-v1.3).

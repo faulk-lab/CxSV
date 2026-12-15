@@ -8,14 +8,28 @@ network, from material whose origin can be checked. This document defines:
 3. the **container image**: one pinned environment for both workflows;
 4. the **offline bundle**: everything needed to score a patient with no network;
 5. how to **build** and **run** each of them;
-6. the **validation records** of the bundles. **The current patient bundle (since 2026-11-13)
-   is `cxsv-bundle-20261113-718df799a826`**: tag `panel-v1.3` (commit 718df79), panel-v1.3
-   release `cxsv-panel-20261111-aa64baf08272` (finalised; source commit 1c9c80d, calling code
-   identical at the tag commit), lit-v1.0, clinician report, intake module, non-reference-contig
-   quarantine. Record: [panel_v1.3/README.md](panel_v1.3/README.md) section 6. It replaces
-   `cxsv-bundle-20261109-84d380e08cc4` (tag `panel-v1.2`, release `cxsv-panel-20261108-fdac9ff80401`;
-   record [panel_v1.2/README.md](panel_v1.2/README.md) section 10), which is kept as the rollback.
-   Older: `cxsv-bundle-20261106-169503679a60` (commit 1695036, panel-v1.1 + library QC; record in
+6. the **validation records** of the bundles. **The current patient bundle (since 2026-12-15)
+   is `cxsv-bundle-20261215-cbe4ac1ec748`**: tag `panel-v1.4` (commit cbe4ac1), panel-v1.4
+   release `cxsv-panel-20261213-aa64baf08272` (one genome per individual, library-QC-flagged
+   genomes removed: 1,560 genomes; finalized; source commit 39988f3, calling code identical at
+   the tag commit; same calling fingerprint as panel-v1.3), lit-v1.0, gene dosage over runs of
+   adjacent copy-number segments (docs/SCORING.md 6h), reconstruction panels, Skein report titles.
+   MANIFEST.sha256 sha256 `036ca8f2…`; `validate_bundle.sh` 20 PASS, 0 FAIL; HG01868 and the
+   HG00318 positive control identical in scores to the validated untagged bundle
+   `cxsv-bundle-20261214-1d7222b69ccd`. Record: [panel_v1.4/README.md](panel_v1.4/README.md)
+   section 9. It replaces `cxsv-bundle-20261113-718df799a826` (tag `panel-v1.3`, release
+   `cxsv-panel-20261111-aa64baf08272`; record [panel_v1.3/README.md](panel_v1.3/README.md) section 6),
+   which is kept as the rollback. Superseded and kept until the PI decides:
+   `cxsv-bundle-20261214-1d7222b69ccd` (untagged build of the same release from main 1d7222b; record
+   `/mnt/sargasso1/CxSV/patient_test_runs/dosage_fix_v14_20261215/README.md` and
+   [../calibration/gene_dosage_runs/README.md](../calibration/gene_dosage_runs/README.md)),
+   `cxsv-bundle-20261212-9a10f01e67a7` (report-only panel-v1.3 bundle, never deployed) and
+   `cxsv-bundle-20261109-84d380e08cc4` (tag `panel-v1.2`, the former rollback; record
+   [panel_v1.2/README.md](panel_v1.2/README.md) section 10). The first panel-v1.4 bundle
+   `cxsv-bundle-20261214-39988f364cd3` ([panel_v1.4/README.md](panel_v1.4/README.md) section 8) was
+   **deleted 2026-12-15** (PI approval; provenance
+   `/mnt/sargasso1/CxSV/build/panel-v1.4/provenance/deleted_bundle_20261214-39988f364cd3/`). Older:
+   `cxsv-bundle-20261106-169503679a60` (commit 1695036, panel-v1.1 + library QC; record in
    [library_qc/DEPLOYMENT.md](library_qc/DEPLOYMENT.md), which also covers
    `cxsv-bundle-20261105-95126e14f036`). The panel-v1.1 bundle
    `cxsv-bundle-20261105-8fc5bef725bd` (deleted 2026-11-06, PI-approved) is recorded in
@@ -23,20 +37,10 @@ network, from material whose origin can be checked. This document defines:
    with that commit's calling fingerprint. **After every patient run, check the sex call**
    (section 5).
    6a–6c below are the earlier bundles.
-   **Candidate, not deployed (2026-12-15):** panel-v1.4 release `cxsv-panel-20261213-aa64baf08272`
-   (one genome per individual, library-QC-flagged genomes removed: 1,560 genomes; same calling
-   fingerprint as panel-v1.3; untagged, not finalized). The **current validated candidate bundle is
-   `cxsv-bundle-20261214-1d7222b69ccd`** (main 1d7222b: gene dosage over runs of adjacent copy-number
-   segments, docs/SCORING.md 6h; MANIFEST.sha256 sha256 `57dd9b11669a…`; `validate_bundle.sh` 20 PASS,
-   0 FAIL; HG01868 0 / 4 / 26 / 1,047). Record:
-   `/mnt/sargasso1/CxSV/patient_test_runs/dosage_fix_v14_20261215/README.md` and
-   [../calibration/gene_dosage_runs/README.md](../calibration/gene_dosage_runs/README.md). It
-   supersedes the first panel-v1.4 bundle `cxsv-bundle-20261214-39988f364cd3` (main 39988f3; record
-   [panel_v1.4/README.md](panel_v1.4/README.md) section 8), which was **deleted 2026-12-15** (PI approval; provenance `/mnt/sargasso1/CxSV/build/panel-v1.4/provenance/deleted_bundle_20261214-39988f364cd3/`, validation records `/mnt/sargasso1/CxSV/build/panel-v1.4/validation/`). Patients stay on 718df799a826 until the PI approves a tag and a switch.
    **Archived release (2026-12-15):** the panel-v1.4 release is archived by the authors on the lab NAS
    (not a public archive; available on request) in
    `/mnt/sargasso1/CxSV/deposits/CxSV_background-panel-v1.4_cxsv-panel-20261213-aa64baf08272/` (README,
-   MD5SUMS, data/).
+   MD5SUMS, data/); refreshed after finalization, so `data/` is the finalized release.
    **Positive control:** since 2026-12-13 the bundles are checked with the HG00318-hosted control
    (`PC_INDIVIDUAL=HG00318 PANEL_EXCLUDE=HG00318`; [POSITIVE_CONTROL.md](POSITIVE_CONTROL.md)); the
    positive-control results in the dated records 6a-6-v1.2 below used the BOC_3559 host.
@@ -131,6 +135,9 @@ descends from `source.commit` when no calling code (`cxsv_fingerprint.CALLING_CO
 line of `config/calling.yaml` differs between the two (`cxsv_release.descendant_relation`).
 `source.commit` is kept; `source.git_tag_commit` and `source.git_tag_relation` record where the
 tag is. panel-v1.3 uses it: release source 1c9c80d, tag on the validated bundle commit.
+panel-v1.4 uses it too (2026-12-15): release source 39988f3, tag `panel-v1.4` on main cbe4ac1, which
+carries the gene-dosage fix and the current report code; finalized 2026-12-15T18:40:58Z, manifest
+sha256 `6f3558f6…` → `7ca28089…`.
 
 ### The patient workflow refuses a release that does not verify
 
@@ -433,7 +440,7 @@ Inside the container, for every process (small fixes 2026-11):
 `tests/lab/check_container_env.sh BUNDLE WORKDIR` checks both settings under
 Singularity and Docker.
 
-**Patient runs with the current bundle** (`cxsv-bundle-20261113-718df799a826`, panel-v1.3; this line named the panel-v1.2 bundle `84d380e08cc4` until 2026-12-15):
+**Patient runs with the current bundle** (`cxsv-bundle-20261215-cbe4ac1ec748`, panel-v1.4, since 2026-12-15; before that `cxsv-bundle-20261113-718df799a826`, panel-v1.3, now the rollback):
 `verify-bundle`, `verify-release`, `patient`, then the sex-call check below for every sample.
 
 **After every patient run (interim, panel-v1.2 bundles):** read `cn/stats.json`
@@ -483,7 +490,19 @@ within the budget.
 
 ## 6. Validation record
 
-### 6-v1.2. Bundle with panel-v1.2-r2, 2026-11-09 (current patient bundle, tagged)
+### 6-v1.4. Bundle with panel-v1.4, 2026-12-15 (current patient bundle, tagged)
+
+**Tagged bundle** `cxsv-bundle-20261215-cbe4ac1ec748`:
+- Built from tag `panel-v1.4` (main cbe4ac1) with the finalized release (manifest `7ca28089…`);
+  MANIFEST.sha256 sha256 `036ca8f230e4b2b16c34b1b10d8012b06b3a07c47902187fc231776f6b4c09f5`, 2,381 files.
+- Validated 20 PASS, 0 FAIL (checks 1-10).
+- HG01868 (0 / 4 / 26 / 1,047) and the full HG00318 positive control (17 / 11 / 25 / 1,181; L01 1.72
+  Tier 1) are identical in scores to the untagged bundle `cxsv-bundle-20261214-1d7222b69ccd`; the
+  reports differ in the Skein title and the bundle id.
+- Record: [panel_v1.4/README.md](panel_v1.4/README.md) section 9; validation records
+  `/mnt/sargasso1/CxSV/build/panel-v1.4/validation_cxsv-bundle-20261215-cbe4ac1ec748/`.
+
+### 6-v1.2. Bundle with panel-v1.2-r2, 2026-11-09 (tagged; patient bundle until 2026-11-13)
 
 **Tagged bundle** `cxsv-bundle-20261109-84d380e08cc4`:
 - Built from tag `panel-v1.2` with the finalised release (manifest `3e46602d…`).
