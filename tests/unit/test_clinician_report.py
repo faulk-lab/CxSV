@@ -205,3 +205,14 @@ def test_a_table_row_taller_than_a_page_splits(tmp_path):
     B.append(("kv2", [["Long cell", " ".join(f"word{i}" for i in range(12000))]]))
     cr.to_pdf(B, str(tmp_path / "long.pdf"), "Research report")                     # LayoutError before splitInRow
     assert (tmp_path / "long.pdf").read_bytes()[:5] == b"%PDF-"
+
+
+def test_panel_size_comes_from_the_run_everywhere():
+    """Draft 0.8 (2026-12-26): the feature table printed a fixed 1,582 while the header printed the run's 1,560."""
+    import re
+    raw = (REPO / "config" / "clinician_report.yaml").read_text()
+    assert not re.search(r"1,?(?:560|582|619)\b", raw)
+    r = row("chr17:31902782-32067453", "Tier1_high_priority", 1.66, Panel_Individuals="1234", Panel_Callable="1200")
+    txt = text_of(cr.sample_blocks(data([r])))
+    assert "exists in 1,234 presumed-healthy individuals" in txt and "; 1,234 presumed-healthy individuals" in txt
+    assert "{n_panel}" not in txt and "1,582" not in txt

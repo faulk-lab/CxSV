@@ -7,7 +7,8 @@
 # library QC, compatibility check, scoring params); this file holds only the prose:
 # what the tiers and the main features mean (manuscript tables 5 and 6, updated for
 # the panel-v1.3 rules), the limitations and the footer. Tier thresholds are read
-# from the run's scoring_params.json, never from here. Reports never state a diagnosis.
+# from the run's scoring_params.json, never from here. {n_panel} is replaced by the number of panel
+# individuals of the run (Panel_Individuals in cxsv_scores.tsv). Reports never state a diagnosis.
 # =============================================================================
 clinician_report:
   specimen: "De-identified research sample"
@@ -61,7 +62,7 @@ clinician_report:
   # The main scoring features (manuscript table 5; points as in config/scoring.yaml)
   features:
     - [panel privacy, "private +0.30 x callable fraction; public -1.00 (partly matched: graded)",
-       "Whether the rearrangement exists in 1,582 presumed-healthy individuals sequenced and called identically"]
+       "Whether the rearrangement exists in {n_panel} presumed-healthy individuals sequenced and called identically"]
     - [catalogue frequency, "AF >= 0.01: -1.00; AF >= 0.001: -0.50; contained: -0.25",
        "Independent population evidence (CoLoRSdb, HGSVC3, HPRC, gnomAD-SV) that the event is polymorphic"]
     - [gene dosage, "HI 3 gene deleted +1.00 / disrupted +0.90; TS 3 gene duplicated +1.00; LOEUF < 0.35 +0.30",

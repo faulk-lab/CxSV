@@ -418,6 +418,18 @@ def result_box(D, t1):
     return text, tone
 
 
+def fill_panel_count(obj, n_panel):
+    """Replace {n_panel} in the fixed report prose with the run's own panel size, so that no panel
+    release has its number of individuals written into the text."""
+    if isinstance(obj, str):
+        return obj.replace("{n_panel}", n_panel)
+    if isinstance(obj, dict):
+        return {k: fill_panel_count(v, n_panel) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [fill_panel_count(v, n_panel) for v in obj]
+    return obj
+
+
 def sample_blocks(D, figure=None, recons=None):
     """The report as renderer-neutral blocks: (kind, ...)."""
     P, T, rows = D["P"], D["T"], D["scores"]
@@ -428,6 +440,7 @@ def sample_blocks(D, figure=None, recons=None):
     B = [("title", f"Skein complex structural variant (CxSV) research report \u2014 {s}")]
     fp, status = D["fp"]
     n_panel = fmt_int(rows[0]["Panel_Individuals"]) if rows else "NA"
+    T = fill_panel_count(T, n_panel if n_panel != "NA" else "the")
     B.append(("kv", [
         ["Sample ID", s, "Specimen", T.get("specimen", "")],
         ["Test", T.get("test", ""), "Reference genome", T.get("reference", "")],
