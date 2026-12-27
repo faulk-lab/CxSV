@@ -730,6 +730,12 @@ def reconstruct(locus_row, junction_rows, records, merged_fallback, depth_rows, 
             continue
         cn, pl = cn_of[s["name"]]
         v = top["visits"][i]
+        if v == 0 and pl > 1 and cninfo[s["name"]]["state"] == 0:
+            # lost on every copy: the drawing (one rearranged copy) agrees, only the other copy is missing too
+            res["notes"].append(f"segment {s['name']}: read depth gives CN {cn:.2f}, so it is lost on every copy; "
+                                "one rearranged copy is drawn (the other may carry the same deletion or have been "
+                                "lost separately)")
+            continue
         if abs(cn - (v + pl - 1)) > CN_FLAG:
             res["status"] = "ambiguous"
             res["reasons"].append(f"segment {s['name']}: read depth gives CN {cn:.2f}, but the drawn derivative "
@@ -940,7 +946,10 @@ def _type_note(g, j, segs, cninfo, bps):
     del_like = any(u.startswith("+-") for u in j["used"])
     lost = spanned and all((cninfo.get(s["name"], {}).get("m") == 0) for s in spanned)
     if del_like and lost:
-        txt += (". Read depth shows the spanned sequence lost on one copy, which supports a deletion: an inversion "
+        states = [cninfo[s["name"]]["state"] for s in spanned]
+        copies = ("every copy" if all(x == 0 for x in states) else
+                  "at least one copy" if any(x == 0 for x in states) else "one copy")
+        txt += (f". Read depth shows the spanned sequence lost on {copies}, which supports a deletion: an inversion "
                 "would keep the copy number")
     elif any(u[:2] in ("++", "--") for u in j["used"]) and spanned and all(
             cninfo.get(s["name"], {}).get("m") == 1 for s in spanned):
