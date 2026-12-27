@@ -79,6 +79,22 @@ def test_simple_deletion_called_del_and_inv_is_a_deletion():
     assert "label this junction differently" in note and "supports a deletion" in note
 
 
+def test_deletion_of_every_copy_is_not_described_as_one_copy():
+    """MDA-MB-231 9p21 (2026-12-27): CN 0.00 was reported as "lost on one copy" and flagged ambiguous."""
+    L = "chr9:20849018-26071588"
+    rows = [jrow("chr9", 20849018, "chr9", 26071588, "DEL", "Sniffles2.DEL.1", L),
+            jrow("chr9", 20849018, "chr9", 26071588, "INV", "svim.BND.1", L, "010")]
+    recs = [rec("Sniffles2", "Sniffles2.DEL.1", "DEL", "chr9", 20849018, "chr9", 26071588, [("+", "-")], reads=39),
+            rec("SVIM", "svim.BND.1", "BND", "chr9", 20849018, "chr9", 26071588, [("+", "-")], reads=39)]
+    by_cn = {cn: recon(L, rows, recs, depth("chr9", 20849018, 26071588, [(20849018, 26071588, cn)])) for cn in (0.0, 1.0)}
+    none, one = (" ".join(by_cn[cn]["notes"]) for cn in (0.0, 1.0))
+    assert by_cn[0.0]["status"] == by_cn[1.0]["status"] == "resolved"
+    assert by_cn[0.0]["paths"] == by_cn[1.0]["paths"] == {"der": ["p+", "q+"]}
+    assert "lost on every copy, which supports a deletion" in none and "one copy," not in none
+    assert "segment A: read depth gives CN 0.00, so it is lost on every copy" in none
+    assert "lost on one copy, which supports a deletion" in one and "every copy" not in one
+
+
 def test_del_vs_symbolic_inv_is_resolved_by_copy_number():
     """A DEL and a symbolic INV at the same breakends: a loss means deletion, normal CN inversion."""
     L = "chr5:1000000-1100000"
