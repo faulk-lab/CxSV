@@ -8,8 +8,11 @@ network, from material whose origin can be checked. This document defines:
 3. the **container image**: one pinned environment for both workflows;
 4. the **offline bundle**: everything needed to score a patient with no network;
 5. how to **build** and **run** each of them;
-6. the **validation records** of the bundles. **The current patient bundle (since 2026-12-15)
-   is `cxsv-bundle-20261215-cbe4ac1ec748`**: tag `panel-v1.4` (commit cbe4ac1), panel-v1.4
+6. the **validation records** of the bundles. **The current patient bundle (since 2026-12-26)
+   is `cxsv-bundle-20261226-3150ca03144d`** (main 3150ca0, untagged): the same panel release, image and
+   calling and scoring code as the bundle described next, plus the clinician-report fix of PR #76 (record:
+   [panel_v1.4/README.md](panel_v1.4/README.md) section 11). The patient bundle from 2026-12-15 to 2026-12-26, kept,
+   is `cxsv-bundle-20261215-cbe4ac1ec748`: tag `panel-v1.4` (commit cbe4ac1), panel-v1.4
    release `cxsv-panel-20261213-aa64baf08272` (one genome per individual, library-QC-flagged
    genomes removed: 1,560 genomes; finalized; source commit 39988f3, calling code identical at
    the tag commit; same calling fingerprint as panel-v1.3), lit-v1.0, gene dosage over runs of
@@ -19,7 +22,7 @@ network, from material whose origin can be checked. This document defines:
    `cxsv-bundle-20261214-1d7222b69ccd` (deleted 2026-12-15). Record: [panel_v1.4/README.md](panel_v1.4/README.md)
    section 9. It replaces `cxsv-bundle-20261113-718df799a826` (tag `panel-v1.3`, release
    `cxsv-panel-20261111-aa64baf08272`; record [panel_v1.3/README.md](panel_v1.3/README.md) section 6),
-   which is kept as the rollback. These two are the only bundles on the NAS. Superseded and
+   which is kept as the rollback. These three are the only bundles on the NAS. Superseded and
    **deleted 2026-12-15** (PI approval; bundle.json, MANIFEST.sha256, bundle.env, README, size and
    DELETED.txt kept in `build/<panel>/provenance/deleted_bundle_<id>/`):
    `cxsv-bundle-20261214-1d7222b69ccd` (untagged build of the same release from main 1d7222b,
@@ -445,7 +448,7 @@ Inside the container, for every process (small fixes 2026-11):
 `tests/lab/check_container_env.sh BUNDLE WORKDIR` checks both settings under
 Singularity and Docker.
 
-**Patient runs with the current bundle** (`cxsv-bundle-20261215-cbe4ac1ec748`, panel-v1.4, since 2026-12-15; before that `cxsv-bundle-20261113-718df799a826`, panel-v1.3, now the rollback):
+**Patient runs with the current bundle** (`cxsv-bundle-20261226-3150ca03144d`, panel-v1.4, since 2026-12-26; before that `cxsv-bundle-20261215-cbe4ac1ec748`, panel-v1.4, and `cxsv-bundle-20261113-718df799a826`, panel-v1.3, now the rollback):
 `verify-bundle`, `verify-release`, `patient`, then the sex-call check below for every sample.
 
 **After every patient run (interim, panel-v1.2 bundles):** read `cn/stats.json`
@@ -495,7 +498,14 @@ within the budget.
 
 ## 6. Validation record
 
-### 6-v1.4. Bundle with panel-v1.4, 2026-12-15 (current patient bundle, tagged)
+### 6-v1.4b. Bundle with panel-v1.4 and the report fix, 2026-12-26 (current patient bundle, untagged)
+
+`cxsv-bundle-20261226-3150ca03144d`, from main 3150ca0 with the finalized panel-v1.4 release (manifest `7ca28089…`);
+MANIFEST.sha256 sha256 `0105e2c5276b40b88688890cd99fcda273b41559b53e23234d91fb5c6cf75707`, 2,407 files. 20 PASS, 0 FAIL;
+HG01868 scores byte-identical to `cxsv-bundle-20261215-cbe4ac1ec748`. Record: [panel_v1.4/README.md](panel_v1.4/README.md)
+section 11.
+
+### 6-v1.4. Bundle with panel-v1.4, 2026-12-15 (tagged; patient bundle until 2026-12-26)
 
 **Tagged bundle** `cxsv-bundle-20261215-cbe4ac1ec748`:
 - Built from tag `panel-v1.4` (main cbe4ac1) with the finalized release (manifest `7ca28089…`);

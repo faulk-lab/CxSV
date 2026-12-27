@@ -6,8 +6,8 @@ bundle `cxsv-bundle-20261105-95126e14f036`). Validation and end-to-end records:
 [library_qc/DEPLOYMENT.md](library_qc/DEPLOYMENT.md). Since 2026-11-09 the
 patient bundle was `cxsv-bundle-20261109-84d380e08cc4` (panel-v1.2; deleted 2026-12-15), with the same library QC
 (record: [panel_v1.2/README.md](panel_v1.2/README.md) section 10). Every later patient bundle keeps it; since
-2026-12-15 the patient bundle is `cxsv-bundle-20261215-cbe4ac1ec748` (panel-v1.4, which leaves the flagged
-genomes out of the panel; [panel_v1.4/README.md](panel_v1.4/README.md)).
+2026-12-15 the panel is panel-v1.4, which leaves the flagged genomes out (patient bundle `cxsv-bundle-20261226-3150ca03144d`,
+before 2026-12-26 `cxsv-bundle-20261215-cbe4ac1ec748`; [panel_v1.4/README.md](panel_v1.4/README.md)).
 PI decision 2026-11-05:
 the flag in every patient report, **conservative mode ON by default** for flagged
 libraries, **no panel exclusion** (panel-v1.1 stays as is).

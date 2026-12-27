@@ -1,5 +1,8 @@
 # panel-v1.4: one genome per individual, library-QC-flagged genomes removed
 
+> **Update 2026-12-26:** the current patient bundle is **`cxsv-bundle-20261226-3150ca03144d`** (section 11): the same
+> release and scores, with the panel size in the clinician report corrected.
+
 Status (2026-12-15): **tagged `panel-v1.4`, release finalized, patients switched** (section 9).
 Release `cxsv-panel-20261213-aa64baf08272` built and VERIFIED (section 5), compared with
 panel-v1.3 (section 6), healthy calibration 0.1705 Tier 1 per genome (section 7), first bundle
@@ -419,7 +422,7 @@ The NAS now holds only the patient bundle (2,381/2,381 files verified) and the r
 
 | bundle | role | bytes |
 |---|---|---|
-| cxsv-bundle-20261215-cbe4ac1ec748 | **current patient bundle** (tag panel-v1.4) | 10,482,663,985 |
+| cxsv-bundle-20261215-cbe4ac1ec748 | patient bundle 2026-12-15 to 2026-12-26 (tag panel-v1.4); kept | 10,482,663,985 |
 | cxsv-bundle-20261113-718df799a826 | rollback (tag panel-v1.3) | 10,600,573,455 |
 | cxsv-bundle-20261214-1d7222b69ccd | superseded: validated untagged panel-v1.4 bundle (gene-dosage fix); **deleted 2026-12-15** | 10,481,901,457 |
 | cxsv-bundle-20261212-9a10f01e67a7 | superseded: report-only panel-v1.3 bundle, never deployed (ROADMAP item 20); **deleted 2026-12-15** | 10,601,783,819 |
@@ -434,3 +437,29 @@ re-run.
 The scoring and classification code of this bundle is identical to that of the tagged patient bundle
 `cxsv-bundle-20261215-cbe4ac1ec748` (section 9; digest b4bf0fa32daa vs a74b4c1de310, differing only in the
 score-report title line), so these results hold for the tagged bundle.
+
+## 11. Patient bundle rebuilt with the report fix (2026-12-26)
+
+**Why.** The feature table of the clinician report had "1,582" (the panel-v1.3 size) typed into its text, while the
+header and the locus rows printed the run's own 1,560. PR #76 (merge 3150ca0) fills the number from the run's
+`Panel_Individuals` and adds a unit test. Calls, scores and tiers do not change.
+
+| | |
+|---|---|
+| bundle | `/mnt/sargasso1/CxSV/bundles/cxsv-bundle-20261226-3150ca03144d` |
+| commit | main 3150ca03144d184c7f661efd1b13b98b834a73b7 (untagged; the tag `panel-v1.4` stays on cbe4ac1) |
+| release | `cxsv-panel-20261213-aa64baf08272`, finalized, manifest `7ca28089…` (unchanged) |
+| image | `cxsv-pipeline:ddfe0617e229` reused, SIF `b1aed2bb…` |
+| size | 10,483,303,808 bytes; 2,407 files in `MANIFEST.sha256` (sha256 `0105e2c5276b40b88688890cd99fcda273b41559b53e23234d91fb5c6cf75707`) |
+| vs `cxsv-bundle-20261215-cbe4ac1ec748` | pipeline files changed: `config/clinician_report.yaml` and `workflow/scripts/clinician_report.py`; the rest is docs, records, tests, `source/` and bundle identity files. Calling code and `config/calling.yaml` identical |
+| validation | `validate_bundle.sh`, stand-in HG01868, CORES=16, 8,409 s: **20 PASS, 0 FAIL**; `cxsv_scores.tsv` of all three runs byte-identical to the cxsv-bundle-20261215-cbe4ac1ec748 run; the report prints 1,560 |
+| records | `/mnt/sargasso1/CxSV/build/panel-v1.4/validation_cxsv-bundle-20261226-3150ca03144d/` |
+
+The whole-genome positive control was not re-run: no calling, classification or scoring file changed.
+
+**Reports re-rendered.** The panel-v1.4 clinician reports of the nine children and four breast cancer cell lines were
+rendered again from their existing run outputs: `/mnt/sargasso1/CxSV/patient_test_runs/clinician_reports_v14_20261226/`
+(README, script, MD5SUMS). The findings are unchanged; the reports inside the original run folders are kept as they were.
+
+**Patients** use `cxsv-bundle-20261226-3150ca03144d` since 2026-12-26 (PI approval 2026-12-26). `cxsv-bundle-20261215-cbe4ac1ec748` and the
+rollback `cxsv-bundle-20261113-718df799a826` are kept.
