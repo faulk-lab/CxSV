@@ -8,10 +8,11 @@ network, from material whose origin can be checked. This document defines:
 3. the **container image**: one pinned environment for both workflows;
 4. the **offline bundle**: everything needed to score a patient with no network;
 5. how to **build** and **run** each of them;
-6. the **validation records** of the bundles. **The current patient bundle (since 2026-12-26)
-   is `cxsv-bundle-20261226-3150ca03144d`** (main 3150ca0, untagged): the same panel release, image and
-   calling and scoring code as the bundle described next, plus the clinician-report fix of PR #76 (record:
-   [panel_v1.4/README.md](panel_v1.4/README.md) section 11). The patient bundle from 2026-12-15 to 2026-12-26, kept,
+6. the **validation records** of the bundles. **The current patient bundle (since 2026-12-27)
+   is `cxsv-bundle-20261227-2377ab6be9d3`** (main 2377ab6, untagged): the same panel release, image and
+   calling and scoring code as the bundle described next, plus the clinician-report fixes of PRs #76 and #78 (record:
+   [panel_v1.4/README.md](panel_v1.4/README.md) section 12). It replaces `cxsv-bundle-20261226-3150ca03144d`
+   (patients 2026-12-26 to 2026-12-27; PR #76 only; section 11), kept. The patient bundle from 2026-12-15 to 2026-12-26, kept,
    is `cxsv-bundle-20261215-cbe4ac1ec748`: tag `panel-v1.4` (commit cbe4ac1), panel-v1.4
    release `cxsv-panel-20261213-aa64baf08272` (one genome per individual, library-QC-flagged
    genomes removed: 1,560 genomes; finalized; source commit 39988f3, calling code identical at
@@ -22,7 +23,7 @@ network, from material whose origin can be checked. This document defines:
    `cxsv-bundle-20261214-1d7222b69ccd` (deleted 2026-12-15). Record: [panel_v1.4/README.md](panel_v1.4/README.md)
    section 9. It replaces `cxsv-bundle-20261113-718df799a826` (tag `panel-v1.3`, release
    `cxsv-panel-20261111-aa64baf08272`; record [panel_v1.3/README.md](panel_v1.3/README.md) section 6),
-   which is kept as the rollback. These three are the only bundles on the NAS. Superseded and
+   which is kept as the rollback. These four are the only bundles on the NAS. Superseded and
    **deleted 2026-12-15** (PI approval; bundle.json, MANIFEST.sha256, bundle.env, README, size and
    DELETED.txt kept in `build/<panel>/provenance/deleted_bundle_<id>/`):
    `cxsv-bundle-20261214-1d7222b69ccd` (untagged build of the same release from main 1d7222b,
@@ -448,7 +449,7 @@ Inside the container, for every process (small fixes 2026-11):
 `tests/lab/check_container_env.sh BUNDLE WORKDIR` checks both settings under
 Singularity and Docker.
 
-**Patient runs with the current bundle** (`cxsv-bundle-20261226-3150ca03144d`, panel-v1.4, since 2026-12-26; before that `cxsv-bundle-20261215-cbe4ac1ec748`, panel-v1.4, and `cxsv-bundle-20261113-718df799a826`, panel-v1.3, now the rollback):
+**Patient runs with the current bundle** (`cxsv-bundle-20261227-2377ab6be9d3`, panel-v1.4, since 2026-12-27; before that `cxsv-bundle-20261226-3150ca03144d` and `cxsv-bundle-20261215-cbe4ac1ec748`, panel-v1.4, and `cxsv-bundle-20261113-718df799a826`, panel-v1.3, now the rollback):
 `verify-bundle`, `verify-release`, `patient`, then the sex-call check below for every sample.
 
 **After every patient run (interim, panel-v1.2 bundles):** read `cn/stats.json`
@@ -498,7 +499,13 @@ within the budget.
 
 ## 6. Validation record
 
-### 6-v1.4b. Bundle with panel-v1.4 and the report fix, 2026-12-26 (current patient bundle, untagged)
+### 6-v1.4c. Bundle with panel-v1.4 and both report fixes, 2026-12-27 (current patient bundle, untagged)
+
+`cxsv-bundle-20261227-2377ab6be9d3`, from main 2377ab6 with the finalized panel-v1.4 release (manifest `7ca28089…`);
+MANIFEST.sha256 sha256 `cc78d12486ae4373ae025801661b0b735487b1150628ffc3d204edae5fe8a58a`. 20 PASS, 0 FAIL; HG01868
+scores byte-identical to `cxsv-bundle-20261226-3150ca03144d`. Record: [panel_v1.4/README.md](panel_v1.4/README.md) section 12.
+
+### 6-v1.4b. Bundle with panel-v1.4 and the panel-size fix, 2026-12-26 (untagged; patient bundle until 2026-12-27)
 
 `cxsv-bundle-20261226-3150ca03144d`, from main 3150ca0 with the finalized panel-v1.4 release (manifest `7ca28089…`);
 MANIFEST.sha256 sha256 `0105e2c5276b40b88688890cd99fcda273b41559b53e23234d91fb5c6cf75707`, 2,407 files. 20 PASS, 0 FAIL;
