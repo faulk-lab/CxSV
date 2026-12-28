@@ -13,6 +13,8 @@ same calling fingerprint) tagged on main cbe4ac1, release finalized and deployed
 (decision 23); item 20 resolved by the switch; calling items 18 and 19 still queued.*
 *Updated 2026-12-26: patient bundle rebuilt as `cxsv-bundle-20261226-3150ca03144d` with the report fix of PR #76
 (panel size taken from the run); same panel release and scores.*
+*Updated 2026-12-27: rebuilt again as `cxsv-bundle-20261227-2377ab6be9d3` with the report fix of PR #78 (a deletion at copy
+number 0 is described as lost on every copy); same panel release and scores.*
 
 Goal (unchanged): separate **public** CxSVs, seen in a background panel of
 presumed-healthy long-read genomes, from **private** CxSVs in a patient. Then
@@ -249,7 +251,7 @@ AFR 434, SAS 314, EAS 299, EUR 277, AMR 245, unlabelled 13.
 **Current released panel (since 2026-12-15):** panel-v1.4 `cxsv-panel-20261213-aa64baf08272` (tag `panel-v1.4`,
 calling fingerprint `aa64baf08272`; 1,560 genomes, one per individual, library-QC-flagged genomes removed), at
 `/mnt/sargasso1/CxSV/build/panel-v1.4/results/panel/release` and inside the patient bundle
-`/mnt/sargasso1/CxSV/bundles/cxsv-bundle-20261226-3150ca03144d` (since 2026-12-26; before that `cxsv-bundle-20261215-cbe4ac1ec748`, decision 23). Earlier releases: panel-v1.0
+`/mnt/sargasso1/CxSV/bundles/cxsv-bundle-20261227-2377ab6be9d3` (since 2026-12-27; before that `cxsv-bundle-20261226-3150ca03144d` and `cxsv-bundle-20261215-cbe4ac1ec748`, decision 23). Earlier releases: panel-v1.0
 `cxsv-panel-20261102-cd7e1d194cd4` (item 12), panel-v1.1 `cxsv-panel-20261105-c31ecc9f8fa2` (item 13), panel-v1.2
 `cxsv-panel-20261108-fdac9ff80401` (item 15; its bundle `cxsv-bundle-20261109-84d380e08cc4` was deleted
 2026-12-15), panel-v1.3 `cxsv-panel-20261111-aa64baf08272` (item 16; in the rollback bundle

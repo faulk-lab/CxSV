@@ -1,7 +1,7 @@
 # panel-v1.4: one genome per individual, library-QC-flagged genomes removed
 
-> **Update 2026-12-26:** the current patient bundle is **`cxsv-bundle-20261226-3150ca03144d`** (section 11): the same
-> release and scores, with the panel size in the clinician report corrected.
+> **Update 2026-12-27:** the current patient bundle is **`cxsv-bundle-20261227-2377ab6be9d3`** (section 12): the same
+> release and scores, with two text corrections in the clinician report (sections 11 and 12).
 
 Status (2026-12-15): **tagged `panel-v1.4`, release finalized, patients switched** (section 9).
 Release `cxsv-panel-20261213-aa64baf08272` built and VERIFIED (section 5), compared with
@@ -461,5 +461,26 @@ The whole-genome positive control was not re-run: no calling, classification or 
 rendered again from their existing run outputs: `/mnt/sargasso1/CxSV/patient_test_runs/clinician_reports_v14_20261226/`
 (README, script, MD5SUMS). The findings are unchanged; the reports inside the original run folders are kept as they were.
 
-**Patients** use `cxsv-bundle-20261226-3150ca03144d` since 2026-12-26 (PI approval 2026-12-26). `cxsv-bundle-20261215-cbe4ac1ec748` and the
+**Patients** used `cxsv-bundle-20261226-3150ca03144d` from 2026-12-26 to 2026-12-27 (PI approval 2026-12-26; now section 12). `cxsv-bundle-20261215-cbe4ac1ec748` and the
 rollback `cxsv-bundle-20261113-718df799a826` are kept.
+
+## 12. Patient bundle rebuilt with the copy-loss wording (2026-12-27)
+
+**Why.** The reconstruction notes of the clinician report said "lost on one copy" for a deletion at copy number 0 and marked the
+locus ambiguous, because one normal copy was assumed (seen at 9p21, *CDKN2A*, in MDA-MB-231). PR #78 (merge 2377ab6) says
+"lost on every copy" there and adds a unit test. Calls, scores and tiers do not change.
+
+| | |
+|---|---|
+| bundle | `/mnt/sargasso1/CxSV/bundles/cxsv-bundle-20261227-2377ab6be9d3` |
+| commit | main 2377ab6be9d3b9d2f06d428a5dbf6c0603c3e205 (untagged; the tag `panel-v1.4` stays on cbe4ac1) |
+| release, image | unchanged: `cxsv-panel-20261213-aa64baf08272` (manifest `7ca28089…`), `cxsv-pipeline:ddfe0617e229` |
+| size | 10,483,310,665 bytes; `MANIFEST.sha256` sha256 `cc78d12486ae4373ae025801661b0b735487b1150628ffc3d204edae5fe8a58a` |
+| vs `cxsv-bundle-20261226-3150ca03144d` | pipeline file changed: `workflow/lib/cxsv_recon.py`; the rest is docs, one test, `source/` and bundle identity files |
+| validation | `validate_bundle.sh`, stand-in HG01868, CORES=12, 8,500 s: **20 PASS, 0 FAIL**; `cxsv_scores.tsv` of all three runs byte-identical to the cxsv-bundle-20261226-3150ca03144d run. A first run had 2 FAIL in check 7 only because the clinician report's UTC date changed at midnight between the runs (`run1_failed_utc_midnight/` in the records); the full validation was repeated |
+| records | `/mnt/sargasso1/CxSV/build/panel-v1.4/validation_cxsv-bundle-20261227-2377ab6be9d3/` |
+
+The whole-genome positive control was not re-run: no calling, classification or scoring file changed.
+
+**Patients** use `cxsv-bundle-20261227-2377ab6be9d3` since 2026-12-27 (PI approval 2026-12-27). `cxsv-bundle-20261226-3150ca03144d`,
+`cxsv-bundle-20261215-cbe4ac1ec748` and the rollback `cxsv-bundle-20261113-718df799a826` are kept.
